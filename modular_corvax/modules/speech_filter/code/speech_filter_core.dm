@@ -63,7 +63,7 @@
 	if(copied_up_to > 1)
 		.["text"] = filtered + copytext(text, copied_up_to)
 
-/// Each word is list(first byte, byte after it, normalized forms); runs of single letters ("п.и.д.о.р") make one word
+/// Each word is list(first byte, byte after it, normalized forms); a run of single letters split by dots or spaces makes one word
 /proc/speech_filter_words(text)
 	var/list/raw_words = list()
 	var/text_length = length(text)
