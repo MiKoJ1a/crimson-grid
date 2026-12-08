@@ -35,6 +35,7 @@ GAME_VERB(/mob/living, do_roll_dice_custom, "Roll custom dice", null)
 	if(isnull(roll_description))
 		return
 	roll_description = trim(roll_description)
+	roll_description = crimson_filter_text(roll_description, usr, "бросок") // CORVAX EDIT ADD - Streamer Mode
 	// CORVAX EDIT ADD END
 
 	// CORVAX EDIT CHANGE START - block moved here from after "successes_needed": two checkbox windows in a row

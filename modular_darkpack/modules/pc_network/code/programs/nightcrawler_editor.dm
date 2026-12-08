@@ -87,7 +87,11 @@
 			if(!headline || !body)
 				status = "A story needs a headline and a body."
 				return TRUE
-			var/byline = get_byline(params["byline"])
+			// CORVAX EDIT ADD START - Streamer Mode
+			headline = crimson_filter_text(headline, user, "Nightcrawler")
+			body = crimson_filter_text(body, user, "Nightcrawler")
+			// CORVAX EDIT ADD END - Streamer Mode
+			var/byline = crimson_filter_text(get_byline(params["byline"]), user, "Nightcrawler") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: var/byline = get_byline(params["byline"])
 
 			var/datum/picture/pic
 			var/photo_ref = params["photo"]
@@ -105,8 +109,8 @@
 			return TRUE
 
 		if("create_channel")
-			var/channel_name = clean_text(params["name"], NIGHTCRAWLER_MAX_CHANNEL_NAME)
-			var/desc = clean_text(params["desc"], NIGHTCRAWLER_MAX_CHANNEL_DESC)
+			var/channel_name = crimson_filter_text(clean_text(params["name"], NIGHTCRAWLER_MAX_CHANNEL_NAME), user, "Nightcrawler") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: var/channel_name = clean_text(params["name"], NIGHTCRAWLER_MAX_CHANNEL_NAME)
+			var/desc = crimson_filter_text(clean_text(params["desc"], NIGHTCRAWLER_MAX_CHANNEL_DESC), user, "Nightcrawler") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: var/desc = clean_text(params["desc"], NIGHTCRAWLER_MAX_CHANNEL_DESC)
 			if(!channel_name)
 				status = "A section needs a name."
 				return TRUE

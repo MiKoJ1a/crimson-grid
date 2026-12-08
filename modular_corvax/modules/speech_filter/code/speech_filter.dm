@@ -1,8 +1,13 @@
 #define SPEECH_FILTER_FILE "config/crimson/speech_filter.json"
+#define SPEECH_FILTER_CHANNEL_IC "IC"
+#define SPEECH_FILTER_STREAMER_NOTICE_COOLDOWN (5 MINUTES)
 
 /datum/config_entry/flag/enable_speech_filter
 
 /datum/config_entry/str_list/speech_filter_bypass
+
+/client
+	COOLDOWN_DECLARE(speech_filter_streamer_notice)
 
 /mob/living/Login()
 	. = ..()
@@ -10,12 +15,6 @@
 
 /datum/element/speech_filter
 	element_flags = ELEMENT_DETACH_ON_HOST_DESTROY
-	var/static/list/filter_notifications = list(
-		"Почему у меня такой скудный словарный запас? Стоит сходить в библиотеку и прочесть книгу...",
-		"Что, чёрт побери, я несу?",
-		"Я в своём уме? Надо следить за языком.",
-		"Неужели я не могу подобрать нужных слов? Позор мне...",
-	)
 
 /datum/element/speech_filter/Attach(datum/target)
 	. = ..()
@@ -33,53 +32,66 @@
 
 /datum/element/speech_filter/proc/filter_speech(mob/speaker, list/speech_args)
 	SIGNAL_HANDLER
-	if(!CONFIG_GET(flag/enable_speech_filter) || can_bypass_filter(speaker))
-		return
 	var/message = speech_args[SPEECH_MESSAGE]
-	if(!length(message) || message[1] == "*")
-		return
-	var/regex/filter_regex = get_filter_regex()
-	if(!filter_regex)
-		return
-	var/original_message = message
-	message = filter_regex.Replace(message, "цветочек")
-	if(original_message == message)
-		return
-	speech_args[SPEECH_MESSAGE] = message
-	addtimer(CALLBACK(speaker, TYPE_PROC_REF(/mob, emote), "drool"), 0.3 SECONDS)
-	to_chat(speaker, span_priorityalert(pick(filter_notifications)))
-	message_admins("[ADMIN_LOOKUPFLW(speaker)] попытался сказать запрещённое слово: [html_encode(original_message)]")
-	log_game("[key_name(speaker)] has attempted to say forbidden word. His message was: [original_message]")
+	if(length(message) && message[1] != "*")
+		speech_args[SPEECH_MESSAGE] = crimson_filter_text(message, speaker, SPEECH_FILTER_CHANNEL_IC)
+	var/list/message_mods = speech_args[SPEECH_MODS]
+	var/custom_say = LAZYACCESS(message_mods, MODE_CUSTOM_SAY_EMOTE)
+	if(custom_say)
+		message_mods[MODE_CUSTOM_SAY_EMOTE] = crimson_filter_text(custom_say, speaker, "эмоция")
 
-/datum/element/speech_filter/proc/get_filter_regex()
-	var/static/regex/filter_regex
+/// Text a player wrote for others to see, with forbidden words replaced. `channel` names the place for admins and logs
+/proc/crimson_filter_text(text, mob/user, channel)
+	if(!istext(text) || !user?.client || (user.ckey in CONFIG_GET(str_list/speech_filter_bypass)))
+		return text
+	var/list/lists = speech_filter_lists()
+	if(!lists)
+		return text
+	var/list/always = CONFIG_GET(flag/enable_speech_filter) ? lists["always"] : null
+	var/list/streamer = GLOB.streamer_mode_active ? lists["streamer"] : null
+	var/list/result = speech_filter_apply(text, always, streamer)
+	if(result["always"])
+		speech_filter_report_forbidden(user, channel, text)
+	else if(result["streamer"])
+		speech_filter_report_streamer(user, channel, text)
+	return result["text"]
+
+/proc/speech_filter_lists()
+	var/static/list/lists
 	var/static/loaded = FALSE
 	if(loaded)
-		return filter_regex
+		return lists
 	loaded = TRUE
 	if(!fexists(SPEECH_FILTER_FILE))
 		return
-	var/list/parsed_filter = safe_json_decode(file2text(SPEECH_FILTER_FILE))
-	if(isnull(parsed_filter))
+	lists = speech_filter_parse(file2text(SPEECH_FILTER_FILE))
+	if(!lists)
 		log_config("JSON parsing failure for [SPEECH_FILTER_FILE]")
+	return lists
+
+/proc/speech_filter_report_forbidden(mob/user, channel, original)
+	var/static/list/ic_lines = list(
+		"Почему у меня такой скудный словарный запас? Стоит сходить в библиотеку и прочесть книгу...",
+		"Что, чёрт побери, я несу?",
+		"Я в своём уме? Надо следить за языком.",
+		"Неужели я не могу подобрать нужных слов? Позор мне...",
+	)
+	message_admins("[ADMIN_LOOKUPFLW(user)] использовал запрещённое слово ([channel]): [html_encode(original)]")
+	log_game("[key_name(user)] has used a forbidden word in [channel]. The original text was: [original]")
+	if(channel != SPEECH_FILTER_CHANNEL_IC)
+		to_chat(user, span_warning("В сообщении было запрещённое слово, оно заменено"))
 		return
-	var/list/patterns = list()
-	for(var/pattern in parsed_filter["brainrot_filter"])
-		if(length(pattern))
-			patterns |= cyrillic_word_boundaries(pattern)
-	if(length(patterns))
-		filter_regex = regex(patterns.Join("|"), "gi")
-	return filter_regex
+	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob, emote), "drool"), 0.3 SECONDS)
+	to_chat(user, span_priorityalert(pick(ic_lines)))
 
-/// BYOND regex treats only latin letters as word characters, so \b never matches around Russian words
-/datum/element/speech_filter/proc/cyrillic_word_boundaries(pattern)
-	if(copytext(pattern, 1, 3) == @"\b")
-		pattern = @"(?<![\wа-яё])" + copytext(pattern, 3)
-	if(copytext(pattern, -2) == @"\b")
-		pattern = copytext(pattern, 1, -2) + @"(?![\wа-яё])"
-	return "(?:[pattern])"
-
-/datum/element/speech_filter/proc/can_bypass_filter(mob/mob_to_check)
-	return mob_to_check.client?.ckey in CONFIG_GET(str_list/speech_filter_bypass)
+/proc/speech_filter_report_streamer(mob/user, channel, original)
+	log_game("[key_name(user)] has used a word hidden in streamer mode in [channel]. The original text was: [original]")
+	var/client/author = user.client
+	if(!COOLDOWN_FINISHED(author, speech_filter_streamer_notice))
+		return
+	COOLDOWN_START(author, speech_filter_streamer_notice, SPEECH_FILTER_STREAMER_NOTICE_COOLDOWN)
+	to_chat(user, span_notice("На сервере идёт трансляция, поэтому мат в ваших сообщениях заменяется"))
 
 #undef SPEECH_FILTER_FILE
+#undef SPEECH_FILTER_CHANNEL_IC
+#undef SPEECH_FILTER_STREAMER_NOTICE_COOLDOWN

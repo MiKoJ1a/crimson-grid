@@ -103,6 +103,7 @@ GLOBAL_LIST_EMPTY(madness_network)
 	var/new_thought = tgui_input_text(clicker, "Что прошептать в Сеть Безумия?")
 	if(!new_thought)
 		return
+	new_thought = crimson_filter_text(new_thought, clicker, "Сеть Безумия") // CORVAX EDIT ADD - Streamer Mode
 	StartCooldown()
 	clan_malkavian.say_in_madness_network(new_thought)
 	message_admins("[ADMIN_LOOKUPFLW(usr)] said \"[new_thought]\" through the Madness Network.")

@@ -7409,6 +7409,8 @@
 #include "modular_corvax\modules\rain_showers\code\rain_showers.dm"
 #include "modular_corvax\modules\roof_vents\code\roof_vents.dm"
 #include "modular_corvax\modules\speech_filter\code\speech_filter.dm"
+#include "modular_corvax\modules\speech_filter\code\speech_filter_core.dm"
+#include "modular_corvax\modules\speech_filter\code\streamer_mode.dm"
 #include "modular_corvax\modules\splats\code\examine_text.dm"
 #include "modular_corvax\modules\ss_central\code\ss_central.dm"
 #include "modular_corvax\modules\storyteller_dice\code\roll_subtypes.dm"

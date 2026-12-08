@@ -27,6 +27,7 @@ GAME_VERB(/mob, do_verb, "Do", null)
 
 	if (!user.try_speak(message)) // ensure we pass the vibe check (filters, etc)
 		return
+	message = crimson_filter_text(message, user, "эмоция") // CORVAX EDIT ADD - Streamer Mode
 
 	var/name_stub = " (<b>[user.name]</b>)"
 	message = trim(copytext_char(message, 1, (MAX_MESSAGE_LEN - length(name_stub))))
