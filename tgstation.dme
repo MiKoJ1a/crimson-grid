@@ -7357,6 +7357,7 @@
 #include "modular_corvax\modules\bugfixes\code\wall_graffiti.dm"
 #include "modular_corvax\modules\bugfixes\code\zulo_nonlethals.dm"
 #include "modular_corvax\modules\cargo\code\supply_packs\weapons.dm"
+#include "modular_corvax\modules\central_bans\code\central_bans.dm"
 #include "modular_corvax\modules\chat_emotes\code\chat_emotes.dm"
 #include "modular_corvax\modules\cyrillic_fixes\code\cyrillic_fixes.dm"
 #include "modular_corvax\modules\doors\code\helpers\door_access.dm"
