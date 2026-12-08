@@ -45,6 +45,7 @@
 		new /datum/data/vending_product("Патроны 7.62x51 бронебойные", /obj/item/ammo_box/darkpack/c762x51mm/ap, 2500),
 		new /datum/data/vending_product("Пули 12-го калибра экспансивные", /obj/item/ammo_box/darkpack/c12g/hp, 800),
 		new /datum/data/vending_product("Пули 12-го калибра бронебойные", /obj/item/ammo_box/darkpack/c12g/ap, 800),
-		new /datum/data/vending_product("Пули 12-го калибра", /obj/item/ammo_box/darkpack/c12g, 400)
+		new /datum/data/vending_product("Пули 12-го калибра", /obj/item/ammo_box/darkpack/c12g, 400),
+		new /datum/data/vending_product("Ударник", /obj/item/firing_pin, 100)
 		// CRIMSON GRID ADDITION END - Armory Ammunition Additions
 	)
