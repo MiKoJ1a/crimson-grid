@@ -2,6 +2,8 @@
 
 /datum/world_topic/central_ban_sync
 	keyword = "central_ban_sync"
+	// the logged query would carry the comms key
+	log = FALSE
 
 /datum/world_topic/central_ban_sync/Run(list/input)
 	var/list/ban_ids = input["ban_ids"]
@@ -133,6 +135,7 @@
 
 /datum/world_topic/central_reload_admins
 	keyword = "central_reload_admins"
+	log = FALSE
 
 /datum/world_topic/central_reload_admins/Run(list/input)
 	var/admin = ckey("[input["admin"]]") || "unknown"
@@ -143,6 +146,7 @@
 
 /datum/world_topic/central_ban_roles
 	keyword = "central_ban_roles"
+	log = FALSE
 
 /datum/world_topic/central_ban_roles/Run(list/input)
 	var/list/roles = list()
