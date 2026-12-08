@@ -104,12 +104,53 @@
 		user.zone_selected = saved_zone
 	else
 		. = ..()
-	if(!ishuman(target) || !isliving(user) || user.st_get_stat(STAT_MEDICINE) < MEDICAL_EXAM_AUTO_SUCCESS_LEVEL)
+	if(!ishuman(target) || !isliving(user))
+		return
+	var/medicine = user.st_get_stat(STAT_MEDICINE)
+	if(medicine < MEDICAL_EXAM_TIER_SYSTEMIC)
 		return
 	if(target.stat == DEAD)
 		to_chat(user, span_danger("Рефлексы отсутствуют."))
 		return
-	to_chat(user, organ_pathology_line(target.get_organ_slot(ORGAN_SLOT_BRAIN), "мозг", target))
+	var/obj/item/organ/brain/brain = target.get_organ_slot(ORGAN_SLOT_BRAIN)
+	var/list/lines = list("[span_info("Проверка рефлексов <b>[target.declent_ru(GENITIVE)]</b>:")]<br>")
+	lines += "<span class='ml-1'>[organ_pathology_line(brain, "мозг", target)]</span><br>"
+	if(brain)
+		lines += brain_trauma_lines(brain, medicine)
+	to_chat(user, custom_boxed_message("blue_box", jointext(lines, "")), type = MESSAGE_TYPE_INFO, trailing_newline = FALSE)
+
+/**
+ * Brain trauma report lines for a reflex hammer tap: presence, then severity, then what each trauma is
+ *
+ * * brain - patient's brain
+ * * medicine - doctor's Medicine dots
+ */
+/proc/brain_trauma_lines(obj/item/organ/brain/brain, medicine)
+	if(!length(brain.traumas))
+		return list("<span class='notice ml-1'>Признаков травмы мозга не замечено.</span><br>")
+	if(medicine < MEDICAL_EXAM_AUTO_SUCCESS_LEVEL)
+		return list("<span class='warning ml-1'>Замечены признаки травмы мозга.</span><br>")
+	var/list/lines = list("<span class='warning ml-1'>Травмы мозга:</span><br>")
+	for(var/datum/brain_trauma/trauma as anything in brain.traumas)
+		var/severity = brain_trauma_severity(trauma.resilience)
+		var/finding = medicine >= MEDICAL_EXAM_TIER_INTERNAL ? "[capitalize(trauma.scan_desc)]: [severity]" : capitalize(severity)
+		lines += "<span class='warning ml-2'>[finding].</span><br>"
+	return lines
+
+/// How hard a brain trauma is to cure, in the words a doctor would use
+/proc/brain_trauma_severity(resilience)
+	switch(resilience)
+		if(TRAUMA_RESILIENCE_BASIC)
+			return "лёгкая, лечится лекарствами или операцией на мозге"
+		if(TRAUMA_RESILIENCE_SURGERY)
+			return "тяжёлая, лечится операцией на мозге"
+		if(TRAUMA_RESILIENCE_LOBOTOMY)
+			return "глубокая, поможет только лоботомия"
+		if(TRAUMA_RESILIENCE_WOUND)
+			return "от раны головы, пройдёт, когда рана заживёт"
+		if(TRAUMA_RESILIENCE_MAGIC)
+			return "стойкая, обычными средствами не лечится"
+	return "неизлечимая"
 
 /obj/item/clothing/head/utility/head_mirror/equipped(mob/living/user, slot)
 	. = ..()
