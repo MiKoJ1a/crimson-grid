@@ -321,13 +321,13 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/newscaster, 30)
 			var/pre_channel_name = reject_bad_text(params["channeltext"], max_length = MAX_NAME_LEN)
 			if(!pre_channel_name)
 				return TRUE
-			channel_name = pre_channel_name
+			channel_name = crimson_filter_text(pre_channel_name, user, "газета") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: channel_name = pre_channel_name
 
 		if("setChannelDesc")
 			var/pre_channel_desc = reject_bad_text(params["channeldesc"], max_length = MAX_BROADCAST_LEN)
 			if(!pre_channel_desc)
 				return TRUE
-			channel_desc = pre_channel_desc
+			channel_desc = crimson_filter_text(pre_channel_desc, user, "газета") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: channel_desc = pre_channel_desc
 
 		if("createChannel")
 			var/locked = params["lockedmode"]
@@ -406,7 +406,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/newscaster, 30)
 			var/pre_comment_text = params["commenttext"]
 			if(!pre_comment_text)
 				return TRUE
-			comment_text = pre_comment_text
+			comment_text = crimson_filter_text(pre_comment_text, user, "газета") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: comment_text = pre_comment_text
 			return TRUE
 
 		if("createComment")
@@ -423,14 +423,14 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/newscaster, 30)
 			var/temp_name = tgui_input_text(user, "Write the Criminal's Name", "Warrent Alert Handler", "John Doe", max_length = MAX_NAME_LEN, multiline = FALSE)
 			if(!temp_name)
 				return TRUE
-			criminal_name = temp_name
+			criminal_name = crimson_filter_text(temp_name, user, "газета") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: criminal_name = temp_name
 			return TRUE
 
 		if("setCrimeData")
 			var/temp_desc = tgui_input_text(user, "Write the Criminal's Crimes", "Warrent Alert Handler", "Unknown", max_length = MAX_BROADCAST_LEN, multiline = TRUE)
 			if(!temp_desc)
 				return TRUE
-			crime_description = temp_desc
+			crime_description = crimson_filter_text(temp_desc, user, "газета") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: crime_description = temp_desc
 			return TRUE
 
 		if("submitWantedIssue")
@@ -786,7 +786,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/newscaster, 30)
 		return TRUE
 
 	if(temp_message)
-		feed_channel_message = temp_message
+		feed_channel_message = crimson_filter_text(temp_message, user, "газета") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: feed_channel_message = temp_message
 
 	GLOB.news_network.submit_article("<font face=\"[PEN_FONT]\">[parsemarkdown(feed_channel_message, user)]</font>", newscaster_username, current_channel.channel_name, send_photo_data(), adminMessage = FALSE, allow_comments = TRUE, author_mob = user)
 	SSblackbox.record_feedback("amount", "newscaster_stories", 1)

@@ -1,3 +1,10 @@
 {
-	"brainrot_filter": []
+	"always": {
+		"roots": [],
+		"exceptions": []
+	},
+	"streamer": {
+		"roots": [],
+		"exceptions": []
+	}
 }

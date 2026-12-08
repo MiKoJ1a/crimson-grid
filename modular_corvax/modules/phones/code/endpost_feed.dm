@@ -175,6 +175,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 			if(!endpost_cooldown_ready(user, "post", ENDPOST_POST_COOLDOWN))
 				balloon_alert(user, "слишком часто!")
 				return TRUE
+			body = crimson_filter_text(body, user, "EndPost")
 			endpost_publish(list(
 				"body" = body || "",
 				"date" = phone_date_ru(),
@@ -212,6 +213,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 			if(!endpost_cooldown_ready(user, "comment", ENDPOST_COMMENT_COOLDOWN))
 				balloon_alert(user, "слишком часто!")
 				return TRUE
+			body = crimson_filter_text(body, user, "EndPost")
 			// A reply is a comment like any other, with the name of whoever it answers in front
 			var/list/answered = endpost_find_comment(post, params["reply_to"])
 			var/list/comments = post["comments"]

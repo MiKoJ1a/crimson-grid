@@ -865,6 +865,7 @@
 
 	if(!emote_is_valid(user, our_message))
 		return FALSE
+	our_message = crimson_filter_text(our_message, user, "эмоция") // CORVAX EDIT ADD - Streamer Mode
 
 	if(!params)
 		var/user_emote_type = get_custom_emote_type_from_user()

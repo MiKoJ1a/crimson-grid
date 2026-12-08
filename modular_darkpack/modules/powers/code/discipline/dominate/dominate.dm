@@ -323,6 +323,7 @@
 		custom_message = tgui_input_text(owner, "Гипнотическое внушение", "Какие слова будут звучать эхом в чужом разуме?", max_length = MAX_MESSAGE_LEN) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: custom_message = tgui_input_text(owner, "Гипнотическое внушение", "Какие слова будут звучать эхом в чужом разуме?", encode = FALSE)
 		if(!custom_message)
 			return FALSE
+		custom_message = crimson_filter_text(custom_message, owner, "дисциплина") // CORVAX EDIT ADD - Streamer Mode
 		pulse_interval = successes
 		return TRUE
 	pulse_interval = 0
@@ -464,6 +465,7 @@
 		custom_memory = tgui_input_text(owner, "Изменение памяти", "Какое воспоминание вы вложите или измените?", max_length = MAX_MESSAGE_LEN) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: custom_memory = tgui_input_text(owner, "Изменение памяти", "Какое воспоминание вы вложите или измените?", encode = FALSE)
 		if(!custom_memory)
 			return FALSE
+		custom_memory = crimson_filter_text(custom_memory, owner, "дисциплина") // CORVAX EDIT ADD - Streamer Mode
 		return TRUE
 	to_chat(owner, span_warning("[capitalize(target.declent_ru(NOMINATIVE))] сопротивляется вашему Доминированию!"))
 	to_chat(target, span_phobia("[capitalize(owner.declent_ru(NOMINATIVE))] пристально смотрит на вас."))	// CORVAX EDIT
