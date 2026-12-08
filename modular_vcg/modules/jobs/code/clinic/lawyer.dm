@@ -8,9 +8,11 @@
 	outfit = /datum/outfit/job/vampire/clinic_lawyer
 	job_flags = CITY_JOB_FLAGS
 
+	maximal_generation = 8
+	allowed_splats = list(SPLAT_KINDRED, SPLAT_GHOUL, SPLAT_NONE, SPLAT_KINFOLK)
 	exp_required_type_department = EXP_TYPE_CLINIC
 	exp_requirements = EXP_REQ_HEAD
-	desensitized_base = DESENSITIZED_THRESHOLD // CRIMSON EDIT ADDITION - JOB MOOD
+	desensitized_base = DESENSITIZED_THRESHOLD
 	display_order = JOB_DISPLAY_ORDER_CLINIC_LAWYER
 	departments_list = list(
 		/datum/job_department/clinic,
@@ -21,7 +23,6 @@
 		"Hospital Attorney",
 	)
 
-	allowed_splats = list(SPLAT_GHOUL, SPLAT_KINFOLK, SPLAT_NONE, SPLAT_KINDRED)	// CORVAX EDIT
 	splat_slots = list(SPLAT_GHOUL = 2, SPLAT_KINFOLK = 2)	// CORVAX EDIT
 	allowed_clans = list(VAMPIRE_CLAN_HEALER_SALUBRI, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_DOMINATE_MALKAVIAN, VAMPIRE_CLAN_BANU_HAQIM, VAMPIRE_CLAN_BANU_HAQIM_VIZIER)	// CORVAX EDIT
 
@@ -32,8 +33,7 @@
 		JOB_PRIMOGEN_MALKAVIAN,
 	)
 
-	description = "Следите за тем, чтобы клиника оставалась на плаву в юридическом и финансовом плане. Занимайтесь делами о халатности, влияйте на директора, чтобы он благоволил вам."
-	allowed_splats = null
+	description = "Следите за тем, чтобы клиника и психиатрия оставались на плаву в юридическом и финансовом плане. Занимайтесь делами о халатности, влияйте на директора клиники, чтобы он благоволил вам и директору психиатрии."
 
 	job_tone = "objection"
 	tgui_icon = FA_ICON_GAVEL

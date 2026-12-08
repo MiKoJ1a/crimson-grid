@@ -123,3 +123,35 @@ CORVAX EDIT END */
 	name = "NPS Chief Ranger duty vest"
 	icon_state = "fbivest"
 	desc = "Композитный пуленепробиваемый бронежилет с маркировкой рейнджеров NPS, обеспечивающий улучшенную защиту. На нём знаки различия главного рейнджера."
+
+// Police riot/tactical armor, inbetween of normal police vest and eod armor
+/obj/item/clothing/suit/armor/riot/police
+	name = "police tactical riot suit"
+	desc = "Тактический противоударный костюм, созданный для полиции: хорошо защищает от ударов ближнего боя и даже от нападений диких животных, но сильно сковывает движения."
+	icon = 'modular_vcg/modules/clothes/icons/clothing.dmi'
+	worn_icon = 'modular_vcg/modules/clothes/icons/worn.dmi'
+	icon_state = "riot"
+	ONFLOOR_ICON_HELPER('modular_vcg/modules/clothes/icons/clothing_onfloor.dmi')
+	allowed = list(
+		/obj/item/card/id,
+		/obj/item/flashlight,
+		/obj/item/melee/baton,
+		/obj/item/restraints/handcuffs,
+		/obj/item/gun/ballistic/shotgun/vampire,
+		/obj/item/gun/ballistic/automatic/darkpack/autoshotgun
+	)
+	flags_inv = HIDEJUMPSUIT
+	clothing_flags = THICKMATERIAL
+	slowdown = 0.5
+	w_class = WEIGHT_CLASS_BULKY
+	armor_type = /datum/armor/riot_suit
+
+/datum/armor/riot_suit
+	melee = 75
+	bullet = 50
+	laser = 10
+	energy = 10
+	bomb = 55
+	fire = 45
+	acid = 10
+	wound = 50
