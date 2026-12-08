@@ -25,9 +25,8 @@ $include plexora.txt
 #ENABLE_SPEECH_FILTER
 ## Ckeys that are not filtered
 #SPEECH_FILTER_BYPASS ckey
-## Streamers, one ckey per line. While one of them is online, the "streamer" lists in crimson/speech_filter.json
-## (мат) are replaced too. Admins can force it on or off for the round with the "Режим стримера" verb
-#STREAMER_CKEYS ckey
+## The "streamer", "mat" and "symbols" lists in crimson/speech_filter.json are hidden only on the screens of players
+## who turn on "Режим стримера" or "Скрывать мат" in their game preferences
 
 ## SS Central (the sscentral Red cog) for Discord links
 #SS_CENTRAL_URL http://127.0.0.1:8440

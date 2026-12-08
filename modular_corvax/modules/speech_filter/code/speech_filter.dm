@@ -1,13 +1,9 @@
 #define SPEECH_FILTER_FILE "config/crimson/speech_filter.json"
 #define SPEECH_FILTER_CHANNEL_IC "IC"
-#define SPEECH_FILTER_STREAMER_NOTICE_COOLDOWN (5 MINUTES)
 
 /datum/config_entry/flag/enable_speech_filter
 
 /datum/config_entry/str_list/speech_filter_bypass
-
-/client
-	COOLDOWN_DECLARE(speech_filter_streamer_notice)
 
 /mob/living/Login()
 	. = ..()
@@ -42,18 +38,14 @@
 
 /// Text a player wrote for others to see, with forbidden words replaced. `channel` names the place for admins and logs
 /proc/crimson_filter_text(text, mob/user, channel)
-	if(!istext(text) || !user?.client || (user.ckey in CONFIG_GET(str_list/speech_filter_bypass)))
+	if(!istext(text) || !user?.client || !CONFIG_GET(flag/enable_speech_filter) || (user.ckey in CONFIG_GET(str_list/speech_filter_bypass)))
 		return text
 	var/list/lists = speech_filter_lists()
-	if(!lists)
+	if(!lists?["always"])
 		return text
-	var/list/always = CONFIG_GET(flag/enable_speech_filter) ? lists["always"] : null
-	var/list/streamer = GLOB.streamer_mode_active ? lists["streamer"] : null
-	var/list/result = speech_filter_apply(text, always, streamer)
+	var/list/result = speech_filter_apply(text, list("always" = lists["always"]))
 	if(result["always"])
 		speech_filter_report_forbidden(user, channel, text)
-	else if(result["streamer"])
-		speech_filter_report_streamer(user, channel, text)
 	return result["text"]
 
 /proc/speech_filter_lists()
@@ -84,14 +76,5 @@
 	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob, emote), "drool"), 0.3 SECONDS)
 	to_chat(user, span_priorityalert(pick(ic_lines)))
 
-/proc/speech_filter_report_streamer(mob/user, channel, original)
-	log_game("[key_name(user)] has used a word hidden in streamer mode in [channel]. The original text was: [original]")
-	var/client/author = user.client
-	if(!COOLDOWN_FINISHED(author, speech_filter_streamer_notice))
-		return
-	COOLDOWN_START(author, speech_filter_streamer_notice, SPEECH_FILTER_STREAMER_NOTICE_COOLDOWN)
-	to_chat(user, span_notice("На сервере идёт трансляция, поэтому мат в ваших сообщениях заменяется"))
-
 #undef SPEECH_FILTER_FILE
 #undef SPEECH_FILTER_CHANNEL_IC
-#undef SPEECH_FILTER_STREAMER_NOTICE_COOLDOWN

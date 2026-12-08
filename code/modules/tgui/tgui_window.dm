@@ -340,6 +340,10 @@
 	// being suspended.
 	if(type == "log" && href_list["fatal"])
 		fatally_errored = TRUE
+	// CORVAX EDIT ADD START - Streamer Mode
+	if(type == "ready")
+		send_speech_filter_on_ready()
+	// CORVAX EDIT ADD END
 	// Mark window as ready since we received this message from somewhere
 	if(status != TGUI_WINDOW_READY)
 		status = TGUI_WINDOW_READY
