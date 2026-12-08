@@ -74,7 +74,7 @@ Presence powers, etc
 			to_chat(owner, span_warning("Разум [target.declent_ru(GENITIVE)] слишком силён, на него не повлиять!"))
 			return FALSE
 		if(ROLL_SUCCESS)
-			dementation_phrase = tgui_input_text(owner, "Что вы скажете [target.declent_ru(DATIVE)], чтобы всколыхнуть [target.ru_p_them()] чувства?")
+			dementation_phrase = crimson_filter_text(tgui_input_text(owner, "Что вы скажете [target.declent_ru(DATIVE)], чтобы всколыхнуть [target.ru_p_them()] чувства?"), owner, "дисциплина") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: dementation_phrase = tgui_input_text(owner, "Что вы скажете [target.declent_ru(DATIVE)], чтобы всколыхнуть [target.ru_p_them()] чувства?")
 			if(!dementation_phrase)
 				to_chat(owner, span_warning("Чтобы повлиять на чувства цели, нужно что-то ей сказать."))
 				return FALSE
@@ -159,7 +159,7 @@ pools for a turn or two after the manifestation.
 	if(mypower <= 0)
 		to_chat(owner, span_warning("Разум [target.declent_ru(GENITIVE)] слишком силён, на него не повлиять!"))
 		return FALSE
-	dementation_phrase = tgui_input_text(owner, "Что вы скажете [target.declent_ru(DATIVE)], чтобы наслать наваждение?")
+	dementation_phrase = crimson_filter_text(tgui_input_text(owner, "Что вы скажете [target.declent_ru(DATIVE)], чтобы наслать наваждение?"), owner, "дисциплина") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: dementation_phrase = tgui_input_text(owner, "Что вы скажете [target.declent_ru(DATIVE)], чтобы наслать наваждение?")
 	if(!dementation_phrase)
 		to_chat(owner, span_warning("Чтобы наслать наваждение, нужно что-то сказать цели."))
 		return FALSE
@@ -1069,7 +1069,7 @@ frenzy or Rötschreck response is automatic.
 /datum/discipline_power/dementation/voice_of_madness/pre_activation_checks(mob/living/target)
 	successes = SSroll.storyteller_roll_datum(owner, difficulty = 7, applic_stats = list(STAT_MANIPULATION, STAT_EMPATHY), numerical = TRUE)
 	if(successes >= 0)
-		dementation_phrase = tgui_input_text(owner, "Что вы скажете, чтобы обратить окружающих в бегство?")
+		dementation_phrase = crimson_filter_text(tgui_input_text(owner, "Что вы скажете, чтобы обратить окружающих в бегство?"), owner, "дисциплина") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: dementation_phrase = tgui_input_text(owner, "Что вы скажете, чтобы обратить окружающих в бегство?")
 		if(!dementation_phrase)
 			to_chat(owner, span_warning("Чтобы применить эту силу, нужно что-то сказать."))
 			return FALSE

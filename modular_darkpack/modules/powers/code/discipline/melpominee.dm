@@ -73,6 +73,7 @@
 
 	//prevent forceful emoting and whatnot
 	new_say = trim(copytext_char(sanitize(new_say), 1, MAX_MESSAGE_LEN))
+	new_say = crimson_filter_text(new_say, owner, "дисциплина") // CORVAX EDIT ADD - Streamer Mode
 	if(!owner.try_speak(new_say))
 		return
 
@@ -166,7 +167,8 @@
 		return
 
 	//sanitisation!
-	input_message = trim(copytext_char(input_message, 1, MAX_MESSAGE_LEN))
+	input_message = trim(copytext_char(sanitize(input_message), 1, MAX_MESSAGE_LEN))
+	input_message = crimson_filter_text(input_message, owner, "дисциплина") // CORVAX EDIT ADD - Streamer Mode
 	if(!owner.try_speak(input_message))
 		return
 

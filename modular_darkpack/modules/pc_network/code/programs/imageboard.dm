@@ -98,6 +98,11 @@ GLOBAL_LIST_EMPTY(imageboard_images)
 	if(with_subject)
 		P.subject = clean_text(params["subject"], IMAGEBOARD_MAX_SUBJECT)
 	P.body = clean_text(params["body"], IMAGEBOARD_MAX_BODY)
+	// CORVAX EDIT ADD START - Streamer Mode
+	P.name = crimson_filter_text(P.name, user, "имиджборд")
+	P.subject = crimson_filter_text(P.subject, user, "имиджборд")
+	P.body = crimson_filter_text(P.body, user, "имиджборд")
+	// CORVAX EDIT ADD END - Streamer Mode
 	var/img = params["image"]
 	if(istext(img) && (img in GLOB.imageboard_images))
 		P.image = img

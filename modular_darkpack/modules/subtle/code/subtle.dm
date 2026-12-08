@@ -55,6 +55,7 @@
 		return FALSE
 
 	user.log_message(subtle_message, LOG_SUBTLE)
+	subtle_message = crimson_filter_text(subtle_message, user, "эмоция") // CORVAX EDIT ADD - Streamer Mode
 
 	var/space = should_have_space_before_emote(html_decode(subtle_emote)[1]) ? " " : ""
 
@@ -151,6 +152,7 @@
 		return FALSE
 
 	user.log_message(subtler_message, LOG_SUBTLE)
+	subtler_message = crimson_filter_text(subtler_message, user, "эмоция") // CORVAX EDIT ADD - Streamer Mode
 
 	var/space = should_have_space_before_emote(html_decode(subtler_message)[1]) ? " " : ""
 

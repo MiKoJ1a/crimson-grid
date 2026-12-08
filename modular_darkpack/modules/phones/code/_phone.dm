@@ -611,6 +611,7 @@
 			if(!contact_number || !message_text || !sim_card || !sms_ready(user))
 			// CORVAX EDIT CHANGE END
 				return FALSE
+			message_text = crimson_filter_text(message_text, user, "SMS") // CORVAX EDIT ADD - Streamer Mode
 			send_text_message(user, contact_number, message_text)
 			if(ringer)
 				playsound(loc, 'modular_darkpack/modules/phones/sounds/text_send.ogg', 50, TRUE)
@@ -619,6 +620,7 @@
 	return FALSE
 
 /obj/item/smartphone/proc/publish_number(mob/user, sim_name, save = FALSE)
+	sim_name = crimson_filter_text(sim_name, user, "телефонная книга") // CORVAX EDIT ADD - Streamer Mode
 	SSphones.published_phone_numbers[sim_name] = sim_card.phone_number
 	to_chat(user, span_notice("Your number is now published."))
 	sim_card.published = TRUE
@@ -718,6 +720,7 @@
 	new_username = trim(new_username)
 	if(!new_username || QDELETED(src))
 		return FALSE
+	new_username = crimson_filter_text(new_username, user, "EndPost") // CORVAX EDIT ADD - Streamer Mode
 	if(!endpost_username_allowed(new_username))
 		to_chat(user, span_warning("В имени можно использовать только русские и латинские буквы, цифры, пробел, дефис, подчёркивание и точку."))
 		return FALSE

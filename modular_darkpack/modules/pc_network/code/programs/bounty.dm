@@ -178,7 +178,10 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 	if(!B.title)
 		qdel(B)
 		return null
-	B.description = clean_text(params["description"], BOUNTY_MAX_DESC)
+	// CORVAX EDIT ADD START - Streamer Mode
+	B.title = crimson_filter_text(B.title, user, "доска заказов")
+	// CORVAX EDIT ADD END - Streamer Mode
+	B.description = crimson_filter_text(clean_text(params["description"], BOUNTY_MAX_DESC), user, "доска заказов") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: B.description = clean_text(params["description"], BOUNTY_MAX_DESC)
 	B.reward = clean_text(params["reward"], BOUNTY_MAX_REWARD) || "Negotiable"
 
 	var/category = params["category"]
@@ -187,7 +190,7 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 
 	B.owner_address = address
 	if(is_blackmarket(net))
-		B.poster_display = clean_text(params["alias"], BOUNTY_MAX_ALIAS) || "Unknown"
+		B.poster_display = crimson_filter_text(clean_text(params["alias"], BOUNTY_MAX_ALIAS), user, "доска заказов") || "Unknown" // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: B.poster_display = clean_text(params["alias"], BOUNTY_MAX_ALIAS) || "Unknown"
 	else
 		B.poster_display = address
 
