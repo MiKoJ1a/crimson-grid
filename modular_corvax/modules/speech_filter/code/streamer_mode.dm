@@ -1,6 +1,8 @@
 #define STREAMER_MODE_AUTO "auto"
 #define STREAMER_MODE_ON "on"
 #define STREAMER_MODE_OFF "off"
+/// A dropped connection that comes back within this time never turns the mode off
+#define STREAMER_MODE_DISCONNECT_GRACE (2 MINUTES)
 
 /datum/config_entry/str_list/streamer_ckeys
 
@@ -35,7 +37,8 @@ ADMIN_VERB(streamer_mode, R_ADMIN, "Режим стримера", "Замена 
 
 /client/Destroy()
 	. = ..()
-	update_streamer_mode()
+	if(is_streamer_ckey(ckey))
+		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(update_streamer_mode)), STREAMER_MODE_DISCONNECT_GRACE, TIMER_UNIQUE | TIMER_OVERRIDE)
 
 /proc/update_streamer_mode()
 	var/active
@@ -61,6 +64,13 @@ ADMIN_VERB(streamer_mode, R_ADMIN, "Режим стримера", "Замена 
 			return TRUE
 	return FALSE
 
+/proc/is_streamer_ckey(player_ckey)
+	for(var/streamer in CONFIG_GET(str_list/streamer_ckeys))
+		if(ckey(streamer) == player_ckey)
+			return TRUE
+	return FALSE
+
 #undef STREAMER_MODE_AUTO
 #undef STREAMER_MODE_ON
 #undef STREAMER_MODE_OFF
+#undef STREAMER_MODE_DISCONNECT_GRACE
