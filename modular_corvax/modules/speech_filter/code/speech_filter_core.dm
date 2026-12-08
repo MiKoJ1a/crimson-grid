@@ -16,8 +16,8 @@
 
 /// Null when the JSON is broken or not an object. The streamer list includes the always list
 /proc/speech_filter_parse(json_text)
-	var/static/regex/object_start = regex(@"^\s*\{")
-	if(!istext(json_text) || !object_start.Find(json_text))
+	// BYOND regex \s does not match a newline, so a file starting with an empty line needs trimtext
+	if(!istext(json_text) || copytext(trimtext(json_text), 1, 2) != "{")
 		return null
 	var/list/parsed
 	try
