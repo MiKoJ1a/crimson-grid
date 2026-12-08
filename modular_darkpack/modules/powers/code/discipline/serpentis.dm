@@ -341,6 +341,12 @@
 	own = null
 	return ..()
 
+// CORVAX EDIT START
+/datum/discipline_power/serpentis/the_heart_of_darkness/proc/on_urn_deleted(datum/source)
+	SIGNAL_HANDLER
+	urn = null
+// CORVAX EDIT END
+
 ///The Urn storage datum, which can hold organs and nothing else.
 /datum/storage/urn
 	max_total_storage = 18

@@ -739,7 +739,10 @@ Methuselah.”
 						else if (target.conditioner)
 							message = "Разум, разбитый на куски, а затем собранный заново под другого; воля этого бедняги полностью подчинена другому."
 					if (OPTION_HAS_SIRE)
-						message = "Оживлённый труп этого сородича несёт отпечаток [target_kindred.sire.real_name] — выгравированный в самом их естестве."
+						var/mob/living/carbon/human/sire_mob = target_kindred.sire?.resolve()
+						if(!sire_mob)
+							message = "Отпечаток сира стёрт временем."
+						message = "Оживлённый труп этого сородича несёт отпечаток [sire_mob.real_name] — выгравированный в самом их естестве."
 					if (OPTION_HAS_KILLED)
 						switch (target.killed_count)
 							if (1)
