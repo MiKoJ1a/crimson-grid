@@ -15,7 +15,8 @@
 		parsed = json_decode(json_text)
 	catch
 		return null
-	if(!islist(parsed))
+	// a JSON array decodes to a list too, its first item is not a key
+	if(!islist(parsed) || (length(parsed) && !istext(parsed[1])))
 		return null
 	return list(
 		"always" = speech_filter_compile(parsed["always"]),
