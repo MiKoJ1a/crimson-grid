@@ -8,7 +8,7 @@
 		new /datum/data/vending_product("Наушники", /obj/item/clothing/ears/earmuffs, 50),
 		new /datum/data/vending_product("Бейсбольная бита", /obj/item/melee/baseball_bat/vamp),
 		new /datum/data/vending_product("Нож", /obj/item/knife/vamp, 100),
-		new /datum/data/vending_product("Кол", /obj/item/vampire_stake, 100),
+		//	new /datum/data/vending_product("Кол", /obj/item/vampire_stake, 100),	// CORVAX EDIT REMOVAL
 		new /datum/data/vending_product("Коса", /obj/item/scythe/vamp, 2000),
 		new /datum/data/vending_product("Лопата", /obj/item/shovel/vamp, 800),
 		new /datum/data/vending_product("Коробка лампочек", /obj/item/storage/box/lights/mixed, 80),
