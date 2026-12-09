@@ -3,7 +3,7 @@
 	products_list = list(
 		new /datum/data/vending_product("Фотоплёнка", /obj/item/camera_film),
 		new /datum/data/vending_product("Охотничий нож", /obj/item/knife/vamp),
-		new /datum/data/vending_product("Колышек для палатки", /obj/item/vampire_stake),
+		//	new /datum/data/vending_product("Колышек для палатки", /obj/item/vampire_stake),	// CORVAX EDIT REMOVAL
 		new /datum/data/vending_product("Лопата", /obj/item/shovel/vamp),
 		new /datum/data/vending_product("Магазин для охотничьей винтовки, 7.62x51",/obj/item/ammo_box/magazine/darkpack556/hunt), // Crimson Grid Edit - Magazine was originally 5.56
 		new /datum/data/vending_product("Фонарик", /obj/item/flashlight), // CRIMSON EDIT ADD - Shop Inventories Additions

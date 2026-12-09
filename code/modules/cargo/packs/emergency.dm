@@ -173,7 +173,6 @@
 	contains = list(/obj/item/storage/box/mothic_rations = 3)
 	crate_name = "surplus rations box"
 	crate_type = /obj/structure/closet/crate/cardboard/mothic
-*/
 
 /datum/supply_pack/emergency/sledgehammer
 	name = "Licensed Sledgehammer Crate"
@@ -182,3 +181,4 @@
 	cost = CARGO_CRATE_VALUE * 4
 	contains = list(/obj/item/sledgehammer = 2)
 	crate_name = "licensed sledgehammer crate"
+*/
