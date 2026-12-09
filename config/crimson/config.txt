@@ -19,6 +19,8 @@ $include plexora.txt
 #TTS_NPC_ENABLED
 ## CPU cores for ffmpeg sound effects (radio, megaphone), passed to taskset
 #FFMPEG_CPUAFFINITY 0-1
+## How many ffmpeg processes may run those effects at once
+#TTS_FFMPEG_WORKERS 2
 
 ## Replaces forbidden words in everything players write for others to see: speech, emotes, OOC, LOOC, phones, paper.
 ## The words are the "always" lists in crimson/speech_filter.json
