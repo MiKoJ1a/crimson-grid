@@ -1,6 +1,7 @@
 #define SPEECH_FILTER_VIEW_STREAMER (1<<0)
 #define SPEECH_FILTER_VIEW_MAT (1<<1)
 #define SPEECH_FILTER_VIEW_MESSAGE "speechFilter/set"
+#define SPEECH_FILTER_FILE "config/crimson/speech_filter.json"
 
 /datum/preference/toggle/streamer_mode
 	category = PREFERENCE_CATEGORY_GAME_PREFERENCES
@@ -79,6 +80,20 @@
 		view["mat"] = lists["mat"]
 	return length(view) ? view : null
 
+/proc/speech_filter_lists()
+	var/static/list/lists
+	var/static/loaded = FALSE
+	if(loaded)
+		return lists
+	loaded = TRUE
+	if(!fexists(SPEECH_FILTER_FILE))
+		return
+	lists = speech_filter_parse(file2text(SPEECH_FILTER_FILE))
+	if(!lists)
+		log_config("JSON parsing failure for [SPEECH_FILTER_FILE]")
+	return lists
+
 #undef SPEECH_FILTER_VIEW_STREAMER
 #undef SPEECH_FILTER_VIEW_MAT
 #undef SPEECH_FILTER_VIEW_MESSAGE
+#undef SPEECH_FILTER_FILE

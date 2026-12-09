@@ -39,8 +39,8 @@
 			var/datum/pc_mail/mail = new
 			mail.from_address = address
 			mail.to_address = LOWER_TEXT(params["to"])
-			mail.subject = crimson_filter_text(params["subject"], ui.user, "почта") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: mail.subject = params["subject"]
-			mail.body = crimson_filter_text(params["body"], ui.user, "почта") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: mail.body = params["body"]
+			mail.subject = params["subject"]
+			mail.body = params["body"]
 			mail.timestamp = time_to_twelve_hour()
 
 			//only same network emails

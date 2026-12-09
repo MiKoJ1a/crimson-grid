@@ -8,14 +8,15 @@ import {
 } from './speechFilter';
 
 const CONFIG = {
-  always: { roots: ['зорб', 'flarn'], exceptions: ['зорбит'] },
-  streamer: { roots: ['кракоз', 'quib'], exceptions: ['кракозяб'] },
+  streamer: {
+    roots: ['кракоз', 'quib', 'зорб', 'flarn'],
+    exceptions: ['кракозяб', 'зорбит'],
+  },
   mat: { roots: ['бряк', 'snek'], exceptions: ['бряканье'] },
   symbols: ['◆', '※※', 'б◆'],
 };
 
 const lists = parseSpeechFilterConfig(JSON.stringify(CONFIG))!;
-const F = 'цветочек';
 const hidden = (text: string) => '█'.repeat(Array.from(text).length);
 
 function run(text: string, names: (keyof SpeechFilterLists)[]) {
@@ -28,28 +29,16 @@ function run(text: string, names: (keyof SpeechFilterLists)[]) {
 
 describe('parseSpeechFilterConfig', () => {
   it('rejects broken JSON and anything but an object', () => {
-    for (const json of ['{not json', '[1, 2]', '["always"]', '"text"']) {
+    for (const json of ['{not json', '[1, 2]', '["streamer"]', '"text"']) {
       expect(parseSpeechFilterConfig(json)).toBeNull();
     }
   });
 
-  it('compiles empty roots to null', () => {
+  it('compiles empty roots to null and ignores unknown keys', () => {
     const parsed = parseSpeechFilterConfig(
-      '{"always": {"roots": [], "exceptions": []}}',
+      '\n{"streamer": {"roots": [], "exceptions": []}, "other": {"roots": ["зорб"]}}',
     );
-    expect(parsed).toEqual({
-      always: null,
-      streamer: null,
-      mat: null,
-      symbols: [],
-    });
-  });
-
-  it('merges the always list into the streamer list', () => {
-    expect(lists.streamer).toEqual({
-      roots: ['кракоз', 'quib', 'зорб', 'flarn'],
-      exceptions: ['кракозяб', 'зорбит'],
-    });
+    expect(parsed).toEqual({ streamer: null, mat: null, symbols: [] });
   });
 
   it('collapses roots, keeps exceptions as written, drops junk', () => {
@@ -63,52 +52,43 @@ describe('parseSpeechFilterConfig', () => {
 
 describe('applySpeechFilter', () => {
   const cases: [string, (keyof SpeechFilterLists)[], string, string[]][] = [
-    ['зорб', ['always'], F, ['always']],
-    ['зорбит', ['always'], 'зорбит', []],
     ['зорб', ['streamer'], hidden('зорб'), ['streamer']],
     ['зорбит', ['streamer'], 'зорбит', []],
     ['зорб', ['mat'], 'зорб', []],
-    ['кракоз', ['always'], 'кракоз', []],
     ['кракоз', ['streamer'], hidden('кракоз'), ['streamer']],
     ['кракозяб', ['streamer'], 'кракозяб', []],
     ['КРАКОООЗ', ['streamer'], hidden('КРАКОООЗ'), ['streamer']],
+    ['бряк', ['streamer'], 'бряк', []],
     ['бряк', ['streamer', 'mat'], hidden('бряк'), ['mat']],
     ['бряканье', ['mat'], 'бряканье', []],
     [
       'зорб бряк',
-      ['always', 'streamer', 'mat'],
-      `${F} ${hidden('бряк')}`,
-      ['always', 'mat'],
+      ['streamer', 'mat'],
+      `${hidden('зорб')} ${hidden('бряк')}`,
+      ['streamer', 'mat'],
     ],
     ['з о р б', ['streamer'], hidden('з о р б'), ['streamer']],
-    ['з.о.р.б.', ['always'], `${F}.`, ['always']],
-    ['зoрб', ['always'], F, ['always']],
-    ['pjh,', ['always'], F, ['always']],
-    ['PJH<', ['always'], F, ['always']],
+    ['з.о.р.б.', ['streamer'], `${hidden('з.о.р.б')}.`, ['streamer']],
+    ['зoрб', ['streamer'], hidden('зoрб'), ['streamer']],
     ['pjh,', ['streamer'], hidden('pjh,'), ['streamer']],
-    ['pjh,bn', ['always'], 'pjh,bn', []],
+    ['PJH<', ['streamer'], hidden('PJH<'), ['streamer']],
+    ['pjh,bn', ['streamer'], 'pjh,bn', []],
     ['rhfrjp', ['streamer'], hidden('rhfrjp'), ['streamer']],
-    ['адфкт', ['always'], F, ['always']],
+    ['адфкт', ['streamer'], hidden('адфкт'), ['streamer']],
     ['ЫТУЛ!', ['mat'], `${hidden('ЫТУЛ')}!`, ['mat']],
     ['hello,pjh,', ['streamer'], hidden('hello,pjh,'), ['streamer']],
-    ['pj', ['always'], 'pj', []],
-    ['зорбpjh,', ['always'], F, ['always']],
+    ['pj', ['streamer'], 'pj', []],
+    ['зорбpjh,', ['streamer'], hidden('зорбpjh,'), ['streamer']],
     ['◆ ok ◆', ['symbols'], '█ ok █', ['symbols']],
     ['※※※', ['symbols'], '██※', ['symbols']],
-    ['зорб◆', ['always', 'symbols'], F, ['always', 'symbols']],
     [
       'зорб◆',
       ['streamer', 'symbols'],
       hidden('зорб◆'),
       ['streamer', 'symbols'],
     ],
-    [
-      'просто текст',
-      ['always', 'streamer', 'mat', 'symbols'],
-      'просто текст',
-      [],
-    ],
-    ['', ['always', 'streamer', 'mat', 'symbols'], '', []],
+    ['просто текст', ['streamer', 'mat', 'symbols'], 'просто текст', []],
+    ['', ['streamer', 'mat', 'symbols'], '', []],
   ];
 
   for (const [text, names, expected, hitNames] of cases) {
@@ -116,7 +96,6 @@ describe('applySpeechFilter', () => {
       const result = run(text, names);
       expect(result.text).toBe(expected);
       expect(result.hits).toEqual({
-        always: hitNames.includes('always'),
         streamer: hitNames.includes('streamer'),
         mat: hitNames.includes('mat'),
         symbols: hitNames.includes('symbols'),

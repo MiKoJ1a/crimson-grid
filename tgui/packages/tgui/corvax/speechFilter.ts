@@ -6,14 +6,12 @@ export type SpeechFilterSection = {
 };
 
 export type SpeechFilterLists = {
-  always?: SpeechFilterSection | null;
   streamer?: SpeechFilterSection | null;
   mat?: SpeechFilterSection | null;
   symbols?: string[];
 };
 
 export type SpeechFilterHits = {
-  always: boolean;
   streamer: boolean;
   mat: boolean;
   symbols: boolean;
@@ -24,7 +22,7 @@ export type SpeechFilterResult = {
   hits: SpeechFilterHits;
 };
 
-type WordListName = 'always' | 'streamer' | 'mat';
+type WordListName = 'streamer' | 'mat';
 
 type Forms = {
   collapsed: string;
@@ -42,13 +40,11 @@ type Candidate = {
 type Span = {
   start: number;
   end: number;
-  flower: boolean;
 };
 
-const REPLACEMENT = 'цветочек';
 const HIDDEN_CHAR = '█';
 const JOINERS = "_.*'";
-const WORD_LISTS: WordListName[] = ['always', 'streamer', 'mat'];
+const WORD_LISTS: WordListName[] = ['streamer', 'mat'];
 const MIN_LAYOUT_RUN = 3;
 
 const LOOKALIKES: Record<string, string> = {
@@ -87,7 +83,7 @@ for (let i = 0; i < CYRILLIC_TO_LATIN_KEYS.length; i++) {
   CYRILLIC_TO_LATIN[CYRILLIC_KEYS[i]] = CYRILLIC_TO_LATIN_KEYS[i];
 }
 
-/** Null when the JSON is broken or not an object. The streamer list includes the always list */
+/** Null when the JSON is broken or not an object */
 export function parseSpeechFilterConfig(
   json: string,
 ): Required<SpeechFilterLists> | null {
@@ -104,8 +100,7 @@ export function parseSpeechFilterConfig(
     return null;
   }
   return {
-    always: compileSection(parsed.always),
-    streamer: compileSection(mergeSections(parsed.streamer, parsed.always)),
+    streamer: compileSection(parsed.streamer),
     mat: compileSection(parsed.mat),
     symbols: compileSymbols(parsed.symbols),
   };
@@ -129,13 +124,11 @@ export function compileSpeechFilterView(
   return lists;
 }
 
-/** Hits of the always list become the flower word, the rest are blacked out */
 export function applySpeechFilter(
   text: string,
   lists: SpeechFilterLists,
 ): SpeechFilterResult {
   const hits: SpeechFilterHits = {
-    always: false,
     streamer: false,
     mat: false,
     symbols: false,
@@ -154,11 +147,7 @@ export function applySpeechFilter(
         continue;
       }
       hits[name] = true;
-      spans.push({
-        start: candidate.start,
-        end: candidate.end,
-        flower: name === 'always',
-      });
+      spans.push({ start: candidate.start, end: candidate.end });
     }
   }
   for (const symbol of lists.symbols || []) {
@@ -166,7 +155,7 @@ export function applySpeechFilter(
     while (position !== -1) {
       hits.symbols = true;
       const after = position + symbol.length;
-      spans.push({ start: position, end: after, flower: false });
+      spans.push({ start: position, end: after });
       position = text.indexOf(symbol, after);
     }
   }
@@ -193,22 +182,6 @@ function compileSection(section: unknown): SpeechFilterSection | null {
     roots,
     exceptions: normalizeEntries(section.exceptions, 'uncollapsed'),
   };
-}
-
-function mergeSections(...sections: unknown[]): SpeechFilterSection {
-  const merged: SpeechFilterSection = { roots: [], exceptions: [] };
-  for (const section of sections) {
-    if (!isObject(section)) {
-      continue;
-    }
-    for (const key of ['roots', 'exceptions'] as const) {
-      const entries = section[key];
-      if (Array.isArray(entries)) {
-        merged[key].push(...entries);
-      }
-    }
-  }
-  return merged;
 }
 
 function compileSymbols(entries: unknown): string[] {
@@ -251,17 +224,15 @@ function replaceSpans(text: string, spans: Span[]): string {
   let copied = 0;
   let index = 0;
   while (index < spans.length) {
-    let { start, end, flower } = spans[index];
+    const { start } = spans[index];
+    let { end } = spans[index];
     index++;
     while (index < spans.length && spans[index].start < end) {
       end = Math.max(end, spans[index].end);
-      flower = flower || spans[index].flower;
       index++;
     }
     filtered += text.slice(copied, start);
-    filtered += flower
-      ? REPLACEMENT
-      : HIDDEN_CHAR.repeat(Array.from(text.slice(start, end)).length);
+    filtered += HIDDEN_CHAR.repeat(Array.from(text.slice(start, end)).length);
     copied = end;
   }
   return filtered + text.slice(copied);

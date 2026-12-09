@@ -1,6 +1,5 @@
 // Builtins only: the test harness compiles this file without the rest of the codebase
 
-#define SPEECH_FILTER_REPLACEMENT "цветочек"
 #define SPEECH_FILTER_HIDDEN_CHAR "█"
 #define SPEECH_FILTER_JOINERS "_.*'"
 #define SPEECH_FILTER_MIN_LAYOUT_RUN 3
@@ -14,7 +13,7 @@
 #define SPEECH_FILTER_LAYOUT_KEY 2
 #define SPEECH_FILTER_LAYOUT_CYRILLIC 3
 
-/// Null when the JSON is broken or not an object. The streamer list includes the always list
+/// Null when the JSON is broken or not an object
 /proc/speech_filter_parse(json_text)
 	// BYOND regex \s does not match a newline, so a file starting with an empty line needs trimtext
 	if(!istext(json_text) || copytext(trimtext(json_text), 1, 2) != "{")
@@ -27,8 +26,7 @@
 	if(!islist(parsed))
 		return null
 	return list(
-		"always" = speech_filter_compile(parsed["always"]),
-		"streamer" = speech_filter_compile(speech_filter_merge_sections(parsed["streamer"], parsed["always"])),
+		"streamer" = speech_filter_compile(parsed["streamer"]),
 		"mat" = speech_filter_compile(parsed["mat"]),
 		"symbols" = speech_filter_compile_symbols(parsed["symbols"]),
 	)
@@ -41,18 +39,6 @@
 	if(!length(roots))
 		return null
 	return list("roots" = roots, "exceptions" = speech_filter_normalize_entries(section["exceptions"], SPEECH_FILTER_UNCOLLAPSED))
-
-/proc/speech_filter_merge_sections(list/first, list/second)
-	var/list/merged = list("roots" = list(), "exceptions" = list())
-	for(var/section in list(first, second))
-		if(!islist(section))
-			continue
-		var/list/section_list = section
-		for(var/key in merged)
-			var/list/entries = section_list[key]
-			if(islist(entries))
-				merged[key] += entries
-	return merged
 
 /proc/speech_filter_compile_symbols(list/entries)
 	. = list()
@@ -74,14 +60,14 @@
 		if(length(normalized))
 			. |= normalized
 
-/// Returns list("text", "always", "streamer", "mat", "symbols"): the text with every hit hidden, and which list caught something.
-/// `lists` holds the compiled lists to check by name. Hits of "always" become the flower word, the rest are blacked out
+/// Returns list("text", "streamer", "mat", "symbols"): the text with every hit blacked out, and which list caught something.
+/// `lists` holds the compiled lists to check by name
 /proc/speech_filter_apply(text, list/lists)
-	. = list("text" = text, "always" = FALSE, "streamer" = FALSE, "mat" = FALSE, "symbols" = FALSE)
+	. = list("text" = text, "streamer" = FALSE, "mat" = FALSE, "symbols" = FALSE)
 	if(!istext(text) || !length(text) || !length(lists))
 		return
 	var/list/word_lists = list()
-	for(var/name in list("always", "streamer", "mat"))
+	for(var/name in list("streamer", "mat"))
 		if(lists[name])
 			word_lists[name] = lists[name]
 	var/list/spans = list()
@@ -91,14 +77,14 @@
 			if(!hit_list)
 				continue
 			.[hit_list] = TRUE
-			spans += list(list(word[1], word[2], hit_list == "always"))
+			spans += list(list(word[1], word[2]))
 	var/list/symbols = lists["symbols"]
 	for(var/symbol in symbols || list())
 		var/position = findtextEx(text, symbol)
 		while(position)
 			.["symbols"] = TRUE
 			var/after = position + length(symbol)
-			spans += list(list(position, after, FALSE))
+			spans += list(list(position, after))
 			position = findtextEx(text, symbol, after)
 	if(length(spans))
 		.["text"] = speech_filter_replace_spans(text, spans)
@@ -109,7 +95,7 @@
 			return name
 	return null
 
-/// Spans are list(first byte, byte after it, whether it gets the flower word); overlapping spans become one
+/// Spans are list(first byte, byte after it); overlapping spans become one
 /proc/speech_filter_replace_spans(text, list/spans)
 	speech_filter_sort_spans(spans)
 	var/filtered = ""
@@ -119,17 +105,14 @@
 		var/list/span = spans[index]
 		var/start = span[1]
 		var/end = span[2]
-		var/flower = span[3]
 		index++
 		while(index <= length(spans))
 			var/list/next_span = spans[index]
 			if(next_span[1] >= end)
 				break
 			end = max(end, next_span[2])
-			flower = flower || next_span[3]
 			index++
-		filtered += copytext(text, copied_up_to, start)
-		filtered += flower ? SPEECH_FILTER_REPLACEMENT : speech_filter_hidden(length_char(copytext(text, start, end)))
+		filtered += copytext(text, copied_up_to, start) + speech_filter_hidden(length_char(copytext(text, start, end)))
 		copied_up_to = end
 	return filtered + copytext(text, copied_up_to)
 
@@ -362,7 +345,6 @@
 			position = findtextEx(uncollapsed, exception, position + length(uncollapsed[position]))
 	return FALSE
 
-#undef SPEECH_FILTER_REPLACEMENT
 #undef SPEECH_FILTER_HIDDEN_CHAR
 #undef SPEECH_FILTER_JOINERS
 #undef SPEECH_FILTER_MIN_LAYOUT_RUN
