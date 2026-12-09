@@ -20,15 +20,6 @@ $include plexora.txt
 ## CPU cores for ffmpeg sound effects (radio, megaphone), passed to taskset
 #FFMPEG_CPUAFFINITY 0-1
 
-## Replaces forbidden words in everything players write for others to see: speech, emotes, OOC, LOOC, phones, paper.
-## The words are the "always" lists in crimson/speech_filter.json
-#ENABLE_SPEECH_FILTER
-## Ckeys that are not filtered
-#SPEECH_FILTER_BYPASS ckey
-## Streamers, one ckey per line. While one of them is online, the "streamer" lists in crimson/speech_filter.json
-## (мат) are replaced too. Admins can force it on or off for the round with the "Режим стримера" verb
-#STREAMER_CKEYS ckey
-
 ## SS Central (the sscentral Red cog) for Discord links
 #SS_CENTRAL_URL http://127.0.0.1:8440
 #SS_CENTRAL_TOKEN mytoken

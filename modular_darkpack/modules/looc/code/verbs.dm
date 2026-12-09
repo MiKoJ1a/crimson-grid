@@ -43,7 +43,6 @@ GAME_VERB_DESC(/client, looc_wallpierce, "LOOC (Wallpierce)", "Локальны�
 			to_chat(src, span_danger("Призракам писать в LOOC нельзя."))
 			return
 
-	msg = crimson_filter_text(msg, mob, "LOOC") // CORVAX EDIT ADD - Streamer Mode
 	msg = emoji_parse(msg)
 
 	mob.log_talk(msg, LOG_OOC, tag = "LOOC")

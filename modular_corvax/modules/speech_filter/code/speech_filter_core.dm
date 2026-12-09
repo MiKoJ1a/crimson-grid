@@ -1,26 +1,34 @@
 // Builtins only: the test harness compiles this file without the rest of the codebase
 
-#define SPEECH_FILTER_REPLACEMENT "цветочек"
+#define SPEECH_FILTER_HIDDEN_CHAR "█"
 #define SPEECH_FILTER_JOINERS "_.*'"
+#define SPEECH_FILTER_MIN_LAYOUT_RUN 3
 
 #define SPEECH_FILTER_COLLAPSED 1
 #define SPEECH_FILTER_UNCOLLAPSED 2
 #define SPEECH_FILTER_RUN_FIRST 3
 #define SPEECH_FILTER_RUN_LAST 4
 
-/// Null when the JSON is broken
+#define SPEECH_FILTER_LAYOUT_LETTER 1
+#define SPEECH_FILTER_LAYOUT_KEY 2
+#define SPEECH_FILTER_LAYOUT_CYRILLIC 3
+
+/// Null when the JSON is broken or not an object
 /proc/speech_filter_parse(json_text)
+	// BYOND regex \s does not match a newline, so a file starting with an empty line needs trimtext
+	if(!istext(json_text) || copytext(trimtext(json_text), 1, 2) != "{")
+		return null
 	var/list/parsed
 	try
 		parsed = json_decode(json_text)
 	catch
 		return null
-	// a JSON array decodes to a list too, its first item is not a key
-	if(!islist(parsed) || (length(parsed) && !istext(parsed[1])))
+	if(!islist(parsed))
 		return null
 	return list(
-		"always" = speech_filter_compile(parsed["always"]),
 		"streamer" = speech_filter_compile(parsed["streamer"]),
+		"mat" = speech_filter_compile(parsed["mat"]),
+		"symbols" = speech_filter_compile_symbols(parsed["symbols"]),
 	)
 
 /// Roots are kept with repeated letters collapsed, exceptions as written
@@ -31,6 +39,14 @@
 	if(!length(roots))
 		return null
 	return list("roots" = roots, "exceptions" = speech_filter_normalize_entries(section["exceptions"], SPEECH_FILTER_UNCOLLAPSED))
+
+/proc/speech_filter_compile_symbols(list/entries)
+	. = list()
+	if(!islist(entries))
+		return
+	for(var/entry in entries)
+		if(istext(entry) && length(entry))
+			. |= entry
 
 /proc/speech_filter_normalize_entries(list/entries, form)
 	. = list()
@@ -44,24 +60,78 @@
 		if(length(normalized))
 			. |= normalized
 
-/// Returns list("text", "always", "streamer"): the text with every word holding a root replaced, and which list caught one
-/proc/speech_filter_apply(text, list/always, list/streamer)
-	. = list("text" = text, "always" = FALSE, "streamer" = FALSE)
-	if(!istext(text) || !length(text) || (!always && !streamer))
+/// Returns list("text", "streamer", "mat", "symbols"): the text with every hit blacked out, and which list caught something.
+/// `lists` holds the compiled lists to check by name
+/proc/speech_filter_apply(text, list/lists)
+	. = list("text" = text, "streamer" = FALSE, "mat" = FALSE, "symbols" = FALSE)
+	if(!istext(text) || !length(text) || !length(lists))
 		return
+	var/list/word_lists = list()
+	for(var/name in list("streamer", "mat"))
+		if(lists[name])
+			word_lists[name] = lists[name]
+	var/list/spans = list()
+	if(length(word_lists))
+		for(var/list/word as anything in speech_filter_words(text) + speech_filter_layout_runs(text))
+			var/hit_list = speech_filter_first_hit(word[3], word_lists)
+			if(!hit_list)
+				continue
+			.[hit_list] = TRUE
+			spans += list(list(word[1], word[2]))
+	var/list/symbols = lists["symbols"]
+	for(var/symbol in symbols || list())
+		var/position = findtextEx(text, symbol)
+		while(position)
+			.["symbols"] = TRUE
+			var/after = position + length(symbol)
+			spans += list(list(position, after))
+			position = findtextEx(text, symbol, after)
+	if(length(spans))
+		.["text"] = speech_filter_replace_spans(text, spans)
+
+/proc/speech_filter_first_hit(list/forms, list/word_lists)
+	for(var/name in word_lists)
+		if(speech_filter_word_hit(forms, word_lists[name]))
+			return name
+	return null
+
+/// Spans are list(first byte, byte after it); overlapping spans become one
+/proc/speech_filter_replace_spans(text, list/spans)
+	speech_filter_sort_spans(spans)
 	var/filtered = ""
 	var/copied_up_to = 1
-	for(var/list/word as anything in speech_filter_words(text))
-		if(speech_filter_word_hit(word[3], always))
-			.["always"] = TRUE
-		else if(speech_filter_word_hit(word[3], streamer))
-			.["streamer"] = TRUE
-		else
-			continue
-		filtered += copytext(text, copied_up_to, word[1]) + SPEECH_FILTER_REPLACEMENT
-		copied_up_to = word[2]
-	if(copied_up_to > 1)
-		.["text"] = filtered + copytext(text, copied_up_to)
+	var/index = 1
+	while(index <= length(spans))
+		var/list/span = spans[index]
+		var/start = span[1]
+		var/end = span[2]
+		index++
+		while(index <= length(spans))
+			var/list/next_span = spans[index]
+			if(next_span[1] >= end)
+				break
+			end = max(end, next_span[2])
+			index++
+		filtered += copytext(text, copied_up_to, start) + speech_filter_hidden(length_char(copytext(text, start, end)))
+		copied_up_to = end
+	return filtered + copytext(text, copied_up_to)
+
+/proc/speech_filter_sort_spans(list/spans)
+	for(var/index in 2 to length(spans))
+		var/list/current = spans[index]
+		var/previous_index = index - 1
+		while(previous_index >= 1)
+			var/list/previous = spans[previous_index]
+			if(previous[1] <= current[1])
+				break
+			spans[previous_index + 1] = previous
+			previous_index--
+		spans[previous_index + 1] = current
+
+/proc/speech_filter_hidden(char_count)
+	. = ""
+	for(var/i in 1 to char_count)
+		. += SPEECH_FILTER_HIDDEN_CHAR
 
 /// Each word is list(first byte, byte after it, normalized forms); a run of single letters split by dots or spaces makes one word
 /proc/speech_filter_words(text)
@@ -112,6 +182,72 @@
 		var/list/last_word = raw_words[last]
 		. += list(list(word[1], last_word[2], speech_filter_normalize(raw)))
 		index = last + 1
+
+/// Runs typed with the other keyboard layout on, as list(first byte, byte after it, normalized forms of the run in the intended layout)
+/proc/speech_filter_layout_runs(text)
+	var/static/list/latin_to_cyrillic = list(
+		"q" = "й", "w" = "ц", "e" = "у", "r" = "к", "t" = "е", "y" = "н", "u" = "г", "i" = "ш", "o" = "щ", "p" = "з",
+		"\[" = "х", "\]" = "ъ", "a" = "ф", "s" = "ы", "d" = "в", "f" = "а", "g" = "п", "h" = "р", "j" = "о", "k" = "л",
+		"l" = "д", ";" = "ж", "'" = "э", "z" = "я", "x" = "ч", "c" = "с", "v" = "м", "b" = "и", "n" = "т", "m" = "ь",
+		"," = "б", "." = "ю", "`" = "ё",
+		"{" = "х", "}" = "ъ", ":" = "ж", "\"" = "э", "<" = "б", ">" = "ю", "~" = "ё",
+	)
+	var/static/list/cyrillic_to_latin = list(
+		"й" = "q", "ц" = "w", "у" = "e", "к" = "r", "е" = "t", "н" = "y", "г" = "u", "ш" = "i", "щ" = "o", "з" = "p",
+		"х" = "\[", "ъ" = "\]", "ф" = "a", "ы" = "s", "в" = "d", "а" = "f", "п" = "g", "р" = "h", "о" = "j", "л" = "k",
+		"д" = "l", "ж" = ";", "э" = "'", "я" = "z", "ч" = "x", "с" = "c", "м" = "v", "и" = "b", "т" = "n", "ь" = "m",
+		"б" = ",", "ю" = ".", "ё" = "`",
+	)
+	. = list()
+	var/text_length = length(text)
+	var/position = 1
+	while(position <= text_length)
+		var/char = text[position]
+		var/kind = speech_filter_layout_kind(char, latin_to_cyrillic)
+		if(!kind)
+			position += length(char)
+			continue
+		var/start = position
+		var/cyrillic = kind == SPEECH_FILTER_LAYOUT_CYRILLIC
+		var/has_letter = FALSE
+		var/char_count = 0
+		var/transliterated = ""
+		while(position <= text_length)
+			char = text[position]
+			kind = speech_filter_layout_kind(char, latin_to_cyrillic)
+			if(cyrillic)
+				if(kind != SPEECH_FILTER_LAYOUT_CYRILLIC)
+					break
+				transliterated += cyrillic_to_latin[speech_filter_lower_cyrillic(char)]
+			else
+				if(kind != SPEECH_FILTER_LAYOUT_LETTER && kind != SPEECH_FILTER_LAYOUT_KEY)
+					break
+				has_letter = has_letter || kind == SPEECH_FILTER_LAYOUT_LETTER
+				transliterated += latin_to_cyrillic[speech_filter_lower_char(char)]
+			char_count++
+			position += length(char)
+		if(char_count >= SPEECH_FILTER_MIN_LAYOUT_RUN && (cyrillic || has_letter))
+			. += list(list(start, position, speech_filter_normalize(transliterated)))
+
+/proc/speech_filter_layout_kind(char, list/latin_to_cyrillic)
+	switch(text2ascii(char))
+		if(1040 to 1103, 1025, 1105)
+			return SPEECH_FILTER_LAYOUT_CYRILLIC
+		if(65 to 90, 97 to 122)
+			return SPEECH_FILTER_LAYOUT_LETTER
+	if(latin_to_cyrillic[char])
+		return SPEECH_FILTER_LAYOUT_KEY
+	return null
+
+/// Lowercase that keeps ё, which has its own key
+/proc/speech_filter_lower_cyrillic(char)
+	var/code = text2ascii(char)
+	switch(code)
+		if(1040 to 1071)
+			return ascii2text(code + 32)
+		if(1025)
+			return "ё"
+	return char
 
 /// Lowercase, ё as е, lookalikes as Cyrillic in a Cyrillic word; the run lists map each collapsed character to its first and last uncollapsed one
 /proc/speech_filter_normalize(raw)
@@ -209,9 +345,13 @@
 			position = findtextEx(uncollapsed, exception, position + length(uncollapsed[position]))
 	return FALSE
 
-#undef SPEECH_FILTER_REPLACEMENT
+#undef SPEECH_FILTER_HIDDEN_CHAR
 #undef SPEECH_FILTER_JOINERS
+#undef SPEECH_FILTER_MIN_LAYOUT_RUN
 #undef SPEECH_FILTER_COLLAPSED
 #undef SPEECH_FILTER_UNCOLLAPSED
 #undef SPEECH_FILTER_RUN_FIRST
 #undef SPEECH_FILTER_RUN_LAST
+#undef SPEECH_FILTER_LAYOUT_LETTER
+#undef SPEECH_FILTER_LAYOUT_KEY
+#undef SPEECH_FILTER_LAYOUT_CYRILLIC

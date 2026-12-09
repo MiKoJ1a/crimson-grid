@@ -7410,7 +7410,6 @@
 #include "modular_corvax\modules\sendmaps_load\code\auspex_aura_hud.dm"
 #include "modular_corvax\modules\sendmaps_load\code\npc_landmarks.dm"
 #include "modular_corvax\modules\sendmaps_load\code\snow_cover.dm"
-#include "modular_corvax\modules\speech_filter\code\speech_filter.dm"
 #include "modular_corvax\modules\speech_filter\code\speech_filter_core.dm"
 #include "modular_corvax\modules\speech_filter\code\streamer_mode.dm"
 #include "modular_corvax\modules\splats\code\examine_text.dm"

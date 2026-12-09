@@ -230,7 +230,6 @@ GLOBAL_VAR_INIT(phone_group_next_id, 1)
 			var/name = trim(copytext_char("[params["name"]]", 1, PHONE_GROUP_MAX_NAME + 1))
 			if(!length(name))
 				name = "Групповой чат"
-			name = crimson_filter_text(name, user, "групповой чат")
 			var/datum/phone_group_chat/group = new(name)
 			group.members += own_number
 			group.add_event(PHONE_GROUP_EVENT_CREATE, own_number, push = FALSE)
@@ -258,7 +257,6 @@ GLOBAL_VAR_INIT(phone_group_next_id, 1)
 			if(!endpost_cooldown_ready(user, "group_send", PHONE_GROUP_SEND_COOLDOWN))
 				balloon_alert(user, "слишком часто!")
 				return TRUE
-			message_text = crimson_filter_text(message_text, user, "групповой чат")
 			group.post(sim_card.phone_number, message_text)
 			log_phone("[key_name(user)] texted group chat #[group.id] \"[group.name]\": [message_text]", list("sender" = sim_card.phone_number, "group" = group.name, "message" = message_text))
 			if(ringer)
