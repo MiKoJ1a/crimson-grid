@@ -10,7 +10,8 @@
 	default_value = FALSE
 
 /datum/preference/toggle/streamer_mode/apply_to_client(client/client, value)
-	client?.update_speech_filter_view()
+	if(istype(client))
+		client.update_speech_filter_view()
 
 /datum/preference/toggle/hide_mat
 	category = PREFERENCE_CATEGORY_GAME_PREFERENCES
@@ -19,7 +20,8 @@
 	default_value = FALSE
 
 /datum/preference/toggle/hide_mat/apply_to_client(client/client, value)
-	client?.update_speech_filter_view()
+	if(istype(client))
+		client.update_speech_filter_view()
 
 /client
 	var/speech_filter_toggles = NONE
