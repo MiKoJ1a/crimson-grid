@@ -22,7 +22,7 @@
 	if(my_area.outdoors)
 		if(check_holidays(FESTIVE_SEASON))
 			//initial_gas_mix = WINTER_DEFAULT_ATMOS
-			new /obj/effect/decal/snow_overlay(src)
+			AddElement(/datum/element/snow_cover) // CORVAX EDIT CHANGE - SENDMAPS_LOAD, one movable per snowy turf was in every view. ORIGINAL: new /obj/effect/decal/snow_overlay(src)
 			footstep = FOOTSTEP_SNOW
 			barefootstep = FOOTSTEP_SNOW
 			heavyfootstep = FOOTSTEP_SNOW
