@@ -7461,6 +7461,7 @@
 #include "modular_corvax\modules\view_census\code\view_census.dm"
 #include "modular_corvax\modules\weapons\code\ammo_boxes.dm"
 #include "modular_corvax\modules\weapons\code\ammo_casings.dm"
+#include "modular_corvax\modules\weapons\code\crafting_recipes.dm"
 #include "modular_corvax\modules\weapons\code\projectiles.dm"
 #include "modular_corvax\modules\whisper_channel\code\whisper_channel.dm"
 #include "modular_corvax\modules\zone_hud\code\zone_hud_info.dm"
