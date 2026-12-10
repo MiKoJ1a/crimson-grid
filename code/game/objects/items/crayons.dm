@@ -419,7 +419,7 @@
 			var/txt = tgui_input_text(usr, "Что напишем?", "Надпись", text_buffer, max_length = MAX_MESSAGE_LEN)
 			if(isnull(txt))
 				return
-			txt = crayon_text_strip(crimson_filter_text(txt, usr, "надпись")) // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: txt = crayon_text_strip(txt)
+			txt = crayon_text_strip(txt)
 			if(text_buffer == txt)
 				return // No valid changes.
 			text_buffer = txt

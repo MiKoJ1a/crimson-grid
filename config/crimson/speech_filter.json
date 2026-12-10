@@ -1,10 +1,11 @@
 {
-	"always": {
-		"roots": [],
-		"exceptions": []
-	},
 	"streamer": {
 		"roots": [],
 		"exceptions": []
-	}
+	},
+	"mat": {
+		"roots": [],
+		"exceptions": []
+	},
+	"symbols": []
 }

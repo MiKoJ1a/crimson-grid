@@ -54,7 +54,6 @@ GAME_VERB(/client, ooc, VERB_OOC, "OOC")
 	if(!msg)
 		return
 
-	msg = crimson_filter_text(msg, mob, "OOC") // CORVAX EDIT ADD - Streamer Mode
 	msg = emoji_parse(msg)
 
 	if(SSticker.HasRoundStarted() && ((msg[1] in list(".",";",":","#")) || findtext_char(msg, "say", 1, 5)))

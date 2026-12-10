@@ -139,8 +139,6 @@ GAME_VERB(/mob, me_verb, VERB_ME, null)
 		if(src.client.handle_spam_prevention(message,MUTE_DEADCHAT))
 			return
 
-	message = crimson_filter_text(message, mannequin_controller || src, "чат мёртвых") // CORVAX EDIT ADD - Streamer Mode
-
 	var/mob/dead/observer/O = src
 	if(isobserver(src) && O.deadchat_name)
 		name = "[O.deadchat_name]"

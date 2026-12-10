@@ -339,7 +339,6 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	var/n_name = tgui_input_text(usr, "Как подписать лист?", "Подпись листа", max_length = MAX_NAME_LEN)
 	if(isnull(n_name) || n_name == "")
 		return
-	n_name = crimson_filter_text(n_name, usr, "бумага") // CORVAX EDIT ADD - Streamer Mode
 	if(((loc == usr || istype(loc, /obj/item/clipboard)) && !IS_UNCONSCIOUS_OR_CRIT(usr)))
 		name = "paper[(n_name ? "- '[n_name]'" : null)]"
 	add_fingerprint(usr)
@@ -704,7 +703,7 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			update_static_data_for_all_viewers()
 			return TRUE
 		if("add_text")
-			var/paper_input = crimson_filter_text(params["text"], user, "бумага") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: var/paper_input = params["text"]
+			var/paper_input = params["text"]
 			var/this_input_length = length_char(paper_input)
 
 			if(this_input_length == 0)
@@ -778,7 +777,7 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			var/list/field_data = params["field_data"]
 
 			for(var/field_key in field_data)
-				var/field_text = crimson_filter_text(field_data[field_key], user, "бумага") // CORVAX EDIT CHANGE - Streamer Mode - forbidden words replaced. ORIGINAL: var/field_text = field_data[field_key]
+				var/field_text = field_data[field_key]
 				var/text_length = length_char(field_text)
 				if(text_length > MAX_PAPER_INPUT_FIELD_LENGTH)
 					log_paper("[key_name(user)] tried to write to field [field_key] with text over the max limit ([text_length] out of [MAX_PAPER_INPUT_FIELD_LENGTH]) with the following text: [field_text]")

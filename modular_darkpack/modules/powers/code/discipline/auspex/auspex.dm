@@ -348,7 +348,6 @@
 			input_message = tgui_input_text(owner, "Какую мысль вы хотите передать?", "Телепатическое послание")
 			if(!input_message)
 				return
-			input_message = crimson_filter_text(input_message, owner, "дисциплина") // CORVAX EDIT ADD - Streamer Mode
 			if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
 				return
 
