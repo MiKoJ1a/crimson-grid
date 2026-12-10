@@ -491,6 +491,11 @@
 	desc = "Наверное, испанская. Хорошо защищает."
 	icon_state = "medieval"
 
+/obj/item/clothing/suit/vampire/coat/paramedic
+	name = "paramedic raincoat"
+	desc = "Прочный дождевик со светоотражающими полосами для работы в сырую погоду"
+	icon_state = "paramediccoat"
+
 //Police + Army
 
 /obj/item/clothing/suit/vampire/coat/police

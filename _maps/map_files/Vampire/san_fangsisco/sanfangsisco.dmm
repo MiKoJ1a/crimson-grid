@@ -61351,9 +61351,9 @@
 /obj/effect/turf_decal/siding/grey{
 	dir = 8
 	},
-/obj/item/clothing/suit/toggle/labcoat/paramedic,
-/obj/item/clothing/suit/toggle/labcoat/paramedic,
-/obj/item/clothing/suit/toggle/labcoat/paramedic,
+/obj/item/clothing/suit/vampire/coat/paramedic,
+/obj/item/clothing/suit/vampire/coat/paramedic,
+/obj/item/clothing/suit/vampire/coat/paramedic,
 /turf/open/floor/plating/rough,
 /area/vtm/interior/clinic)
 "lTX" = (
