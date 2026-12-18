@@ -21,3 +21,5 @@
 
 /// Share of every slot machine prize paid out: at full prizes a spin returned about twice its price, at 0.4 the house keeps about 15%
 #define SLOT_PRIZE_MULT 0.4
+
+#define COMSIG_PHONE_CONTACTS_INITIALIZED "phone_contacts_initialized"

@@ -107,6 +107,8 @@
 	if(name_pref)
 		publish_number(owner, name_pref, save = FALSE)
 
+	SEND_SIGNAL(src, COMSIG_PHONE_CONTACTS_INITIALIZED, owner, owner_client)	// CORVAX EDIT ADD
+
 /obj/item/smartphone/Destroy(force)
 	unpublish_number()
 	SEND_SIGNAL(src, COMSIG_ALL_MASQUERADE_REINFORCE)
@@ -282,7 +284,7 @@
 
 	var/list/conversations_list = list()
 	for(var/datum/phone_conversation/convo in conversations)
-		var/contact_name = convo.contact_number
+		var/contact_name = convo.service_name || convo.contact_number // CORVAX EDIT CHANGE - BANK_SMS. ORIGINAL: var/contact_name = convo.contact_number
 
 		for(var/datum/phonecontact/contact in contacts)
 			if(contact.number == convo.contact_number)

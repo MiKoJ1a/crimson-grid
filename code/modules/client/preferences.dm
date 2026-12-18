@@ -534,7 +534,6 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	value_cache -= /datum/preference/numeric/immortal_age
 	read_preference(/datum/preference/numeric/generation)
 	read_preference(/datum/preference/numeric/immortal_age)
-	clamp_immortal_age_to_generation()
 // CORVAX EDIT END
 
 /**

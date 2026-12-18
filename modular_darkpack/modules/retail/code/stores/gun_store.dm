@@ -15,6 +15,7 @@
 		new /datum/data/vending_product("Патроны 7.62x51", /obj/item/ammo_box/darkpack/c762x51mm, 1500), // Crimson Grid Additon
 		new /datum/data/vending_product("Дробовик", /obj/item/gun/ballistic/shotgun/vampire, 900),
 		new /datum/data/vending_product("Двустволка", /obj/item/gun/ballistic/shotgun/vampire/doublebarrel, 1100),
+		new /datum/data/vending_product("Спат 12 (укороченный)", /obj/item/gun/ballistic/shotgun/spas12, 3000),//Crimson Grid ADDS SPAS 12
 		new /datum/data/vending_product("Патроны 12-го калибра, картечь", /obj/item/ammo_box/darkpack/c12g/buck, 400),
 		new /datum/data/vending_product("Магазин для Desert Eagle", /obj/item/ammo_box/magazine/m44, 100),
 		new /datum/data/vending_product("Магазин для охотничьей винтовки, 7.62x51", /obj/item/ammo_box/magazine/darkpack556/hunt, 200), // Crimson Grid Edit - Was 5.56

@@ -27,7 +27,7 @@
 
 	. = ..()
 
-	if(!do_after(owner, 1 TURNS))
+	if(!do_after(owner, 1 TURNS, interaction_key = DOAFTER_SOURCE_GENERIC_ACTION))
 		return TRUE
 	if(!can_still_drink(human_target, victim_eyeballs)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
 		return TRUE

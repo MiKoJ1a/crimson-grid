@@ -288,7 +288,7 @@ Methuselah.”
 	var/chosen_option = show_radial_menu(owner, target, choices, target, radius = 36, tooltips = TRUE)
 	if(!chosen_option)
 		return FALSE
-	if(!do_after(owner, 2 TURNS))
+	if(!do_after(owner, 2 TURNS, interaction_key = disc_interaction_key))
 		return FALSE
 	if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
 		return FALSE
@@ -589,8 +589,16 @@ Methuselah.”
 						if (HAS_TRAIT(target, TRAIT_UNBONDABLE))
 							message = "Аномальная биология [target.declent_ru(GENITIVE)] превосходит связующую природу витэ; никакие цепи крови не могут быть возложены на них — лишь зов независимости."
 						else
-							var/datum/status_effect/blood_bond/target_blood_bond = target.has_status_effect(/datum/status_effect/blood_bond) // Lets us access regnant_name here
-							message = "Цепи сковывают кровь [target.declent_ru(GENITIVE)] — привязывая их к другому. Зов [target_blood_bond.regnant_name.real_name] манит их так или иначе."
+							// CORVAX EDIT START
+							var/datum/status_effect/blood_bond/target_blood_bond = target.has_status_effect(/datum/status_effect/blood_bond)
+							var/regnant_display
+							if (istype(target_blood_bond?.regnant_name, /mob/living))
+								var/mob/living/regnant_mob = target_blood_bond.regnant_name
+								regnant_display = regnant_mob.real_name
+							else
+								regnant_display = "[target_blood_bond?.regnant_name]"
+							message = "Цепи сковывают кровь [target.declent_ru(GENITIVE)] — привязывая их к другому. Зов [regnant_display] манит их так или иначе."
+							// CORVAX EDIT END
 					if (OPTION_WYRM_TAINTED)
 						if (target_kindred) // Vampire with no Hidden Wyrmtaint
 							message = "Зверь этого вампира всё ещё гложет какую-то часть их разума; заметна энтропийная скверна."

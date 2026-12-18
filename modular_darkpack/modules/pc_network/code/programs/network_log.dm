@@ -46,9 +46,9 @@
 				return TRUE
 			var/device_id = clean_text(params["device_id"], 16)
 			if(disconnect_device(device_id))
-				to_chat(ui.user, span_notice("[device_id] was disconnected from the network."))
+				to_chat(ui.user, span_notice("[html_encode(device_id)] was disconnected from the network.")) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: to_chat(ui.user, span_notice("[device_id] was disconnected from the network."))
 			else
-				to_chat(ui.user, span_warning("Unable to disconnect [device_id]."))
+				to_chat(ui.user, span_warning("Unable to disconnect [html_encode(device_id)].")) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: to_chat(ui.user, span_warning("Unable to disconnect [device_id]."))
 			return TRUE
 
 /// Kick a device off the network this computer is on. Can't disconnect the computer you're using.

@@ -25,14 +25,6 @@
 
 	splat_slots = list(SPLAT_GHOUL = 2, SPLAT_KINFOLK = 2)	// CORVAX EDIT
 	allowed_clans = list(VAMPIRE_CLAN_HEALER_SALUBRI, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_DOMINATE_MALKAVIAN, VAMPIRE_CLAN_BANU_HAQIM, VAMPIRE_CLAN_BANU_HAQIM_VIZIER)	// CORVAX EDIT
-
-	known_contacts = list(
-		JOB_CLINIC_DIRECTOR,
-		JOB_DOCTOR,
-		JOB_CLINIC_GUARD,
-		JOB_PRIMOGEN_MALKAVIAN,
-	)
-
 	description = "Следите за тем, чтобы клиника и психиатрия оставались на плаву в юридическом и финансовом плане. Занимайтесь делами о халатности, влияйте на директора клиники, чтобы он благоволил вам и директору психиатрии."
 
 	job_tone = "objection"

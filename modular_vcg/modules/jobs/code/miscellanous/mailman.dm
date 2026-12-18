@@ -18,14 +18,6 @@
 
 	tgui_icon = FA_ICON_CAR
 
-	known_contacts = list(
-		JOB_CITY_MAILMAN,
-		JOB_TAXI_DRIVER,
-		JOB_DEALER,
-		JOB_SUPPLY_TECH,
-		JOB_STREET_JANITOR,
-	)
-
 	allowed_splats = list(SPLAT_GHOUL, SPLAT_KINFOLK, SPLAT_NONE, SPLAT_GAROU, SPLAT_CORAX, SPLAT_KINDRED)
 	allowed_tribes = list(TRIBE_GLASS_WALKERS, TRIBE_RONIN, TRIBE_STARGAZERS)
 	description = "Вы — почтальон Федерального правительства США. Ваша обязанность — безопасно и в срок доставлять посылки. Ваш федеральный почтовый статус не даёт вам никакой власти над городом и не освобождает от его законов. Уважайте местные власти и правоохранительные органы, как любой другой гражданин."

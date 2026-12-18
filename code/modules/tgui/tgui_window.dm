@@ -374,7 +374,12 @@
 		if("close")
 			close(can_be_suspended = FALSE)
 		if("openLink")
-			client << link(href_list["url"])
+			// CORVAX EDIT CHANGE START - SECURITY_FIXES. ORIGINAL: client << link(href_list["url"])
+			var/url = href_list["url"]
+			var/static/regex/web_scheme = regex(@"^https?://", "i")
+			if(istext(url) && web_scheme.Find(url))
+				client << link(url)
+			// CORVAX EDIT CHANGE END
 		if("cacheReloaded")
 			reinitialize()
 		if("chat/resend")

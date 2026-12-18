@@ -19,6 +19,8 @@ $include plexora.txt
 #TTS_NPC_ENABLED
 ## CPU cores for ffmpeg sound effects (radio, megaphone), passed to taskset
 #FFMPEG_CPUAFFINITY 0-1
+## How many ffmpeg processes may run those effects at once
+#TTS_FFMPEG_WORKERS 2
 
 ## SS Central (the sscentral Red cog) for Discord links
 #SS_CENTRAL_URL http://127.0.0.1:8440

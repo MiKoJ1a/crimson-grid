@@ -83,11 +83,7 @@
 	return successes
 
 /datum/discipline_power/presence/proc/apply_presence_overlay(mob/living/carbon/target)
-	target.remove_overlay(POWERS_LAYER)
-	var/mutable_appearance/presence_overlay = mutable_appearance('modular_darkpack/modules/powers/icons/presence.dmi', "presence", -POWERS_LAYER)
-	presence_overlay.pixel_z = 1
-	target.overlays_standing[POWERS_LAYER] = presence_overlay
-	target.apply_overlay(POWERS_LAYER)
+	show_presence_halo(target) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: the halo overlay built here
 	SEND_SOUND(target, sound('modular_darkpack/modules/powers/sounds/presence_activate.ogg'))
 
 //used in awe - v20 book states that awe affects the targets of lowest willpower first if affecting multiple targets.
@@ -183,7 +179,7 @@
 	. = ..()
 	for(var/mob/living/carbon/target in affected_targets)
 		target.remove_status_effect(STATUS_EFFECT_AWE)
-		target.remove_overlay(POWERS_LAYER)
+		remove_presence_overlay(target) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: target.remove_overlay(POWERS_LAYER)
 	affected_targets.Cut()
 
 // DREAD GAZE
@@ -213,7 +209,26 @@
 /datum/discipline_power/presence/dread_gaze/activate(mob/living/carbon/human/target)
 	. = ..()
 	apply_presence_overlay(target)
-	to_chat(owner, span_warning("Ваш устрашающий взор вселяет ужас в сердце [target.declent_ru(GENITIVE)]!"))	// CORVAX EDIT
+	if(successes >= (target.st_get_stat(STAT_WITS) + target.st_get_stat(STAT_COURAGE)))	//We check if you just flat out have more successes than their dice pool total.
+		var/extended_action_prompt = tgui_input_list(owner, "Попытаться заставить цель съёжиться от страха? Это потребует времени и наложит оглушение и дебаффы на противника!", "Устрашающее присутствие", list("Да", "Нет"), "Нет")
+		switch(extended_action_prompt)
+			if("Да")
+				ADD_TRAIT(owner, TRAIT_IMMOBILIZED, DISCIPLINE_TRAIT(type))
+				if(do_after(owner, 3 SECONDS, interaction_key = disc_interaction_key))
+					to_chat(owner, span_warning("Вы заставляете [target.declent_ru(ACCUSATIVE)] съёжиться от одного вашего присутствия!"))
+					to_chat(target, span_userdanger("Вас охватывает всепоглощающий ужас, вы вынуждены съёжиться перед [owner.declent_ru(INSTRUMENTAL)] — ноги предают вас, а всё ваше существо содрогается до глубины души!"))
+					target.Stun(1 TURNS)	//~5 seconds
+					target.emote("tremble")	//Shaking emote for visibility
+					target.emote(pick("scream","cry"))	//Audible emote
+					target.apply_status_effect(/datum/status_effect/dread_gaze)	//Debuffs for set time
+				REMOVE_TRAIT(owner, TRAIT_IMMOBILIZED, DISCIPLINE_TRAIT(type))
+				return TRUE
+	if(successes <= 3) // already checked for above 0 in pre_activation
+		to_chat(target, span_userdanger("Вас охватывает ужас перед [owner.declent_ru(GENITIVE)]!"))
+		to_chat(owner, span_warning("Ваш устрашающий взор вселяет ужас в сердце [target.declent_ru(GENITIVE)]!"))
+	else
+		to_chat(target, span_userdanger("Вас захлёстывает всепоглощающий страх! Вы должны бежать от [owner.declent_ru(GENITIVE)]!"))
+		to_chat(owner, span_warning("Ваше устрашающее присутствие обращает [target.declent_ru(ACCUSATIVE)] в бегство!"))
 
 	if(successes >= 3)	// CORVAX EDIT
 		var/extended_action_prompt = tgui_input_list(owner, "Заставить жертву сжаться от ужаса? Это длительное действие: оно займёт время, зато оглушит и ослабит противника!", "Устрашение", list("Да", "Нет"), "Нет")
@@ -241,16 +256,11 @@
 	else
 		to_chat(target, span_phobia("[owner] внушает вам неодолимый ужас! Вы не в силах поднять на [owner.ru_p_them()] руку до конца сцены."))
 		to_chat(owner, span_warning("Ваш взгляд парализует волю [target.declent_ru(GENITIVE)] к сопротивлению."))
-		ADD_TRAIT(target, TRAIT_PACIFISM, "Dread Gaze")
-		addtimer(CALLBACK(src, PROC_REF(remove_dread_pacifism), target), 1 SCENES)
-
-/datum/discipline_power/presence/dread_gaze/proc/remove_dread_pacifism(mob/living/carbon/human/target)	// CORVAX EDIT
-	if(target)
-		REMOVE_TRAIT(target, TRAIT_PACIFISM, "Dread Gaze")
+		target.apply_status_effect(/datum/status_effect/presence/dread, owner, 1 SCENES) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: TRAIT_PACIFISM "Dread Gaze" removed by a timer
 
 /datum/discipline_power/presence/dread_gaze/deactivate(mob/living/carbon/human/target)
 	. = ..()
-	target.remove_overlay(POWERS_LAYER)
+	remove_presence_overlay(target) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: target.remove_overlay(POWERS_LAYER)
 
 // ENTRANCEMENT
 /datum/discipline_power/presence/entrancement
@@ -281,21 +291,16 @@
 	if(!.)
 		to_chat(owner, span_warning("Ваши слова, похоже, не очаровали [target.declent_ru(ACCUSATIVE)]."))
 		return
-	target.throw_alert("entrancement", /atom/movable/screen/alert/entrancement)
 	log_combat(owner, target, "Used Presence Entrancement")
 
 	apply_presence_overlay(target)
 	to_chat(target, span_hypnophrase(genderize_decode(owner, "[owner] всецело очаровывает вас. Отныне вы с радостью служите %(ему,ей,ему,им)%.")))
 	to_chat(target, span_phobia("Теперь вы по доброй воле служите [owner.declent_ru(DATIVE)]: стараетесь угодить и исполнить любое желание. Впрочем, это наваждение скоро пройдёт."))
-	addtimer(CALLBACK(src, PROC_REF(end_entrancement), target), successes * 1 MINUTES)
-
-/datum/discipline_power/presence/entrancement/proc/end_entrancement(mob/living/carbon/human/target)
-	to_chat(target, span_hypnophrase("Желание во всём угождать [owner.declent_ru(DATIVE)] проходит."))
-	target.clear_alert("entrancement")
+	target.apply_status_effect(/datum/status_effect/presence/entrancement, owner, successes * 1 MINUTES) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: an "entrancement" alert and a timer clearing it
 
 /datum/discipline_power/presence/entrancement/deactivate(mob/living/carbon/human/target)
 	. = ..()
-	target.remove_overlay(POWERS_LAYER)
+	remove_presence_overlay(target) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: target.remove_overlay(POWERS_LAYER)
 
 // SUMMON
 /datum/discipline_power/presence/summon
@@ -355,7 +360,7 @@
 
 /datum/discipline_power/presence/summon/deactivate(mob/living/carbon/human/target)
 	. = ..()
-	summon_target?.remove_overlay(POWERS_LAYER)
+	remove_presence_overlay(summon_target) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: summon_target?.remove_overlay(POWERS_LAYER)
 
 // MAJESTY
 /datum/discipline_power/presence/majesty
@@ -412,7 +417,7 @@
 		apply_presence_overlay(hearer)
 		affected_targets[hearer] = TRUE
 		watch_for_attacks(hearer) // CRIMSON EDIT
-		ADD_TRAIT(hearer, TRAIT_PACIFISM, "Majesty")
+		hearer.apply_status_effect(/datum/status_effect/presence/majesty, owner, duration_length + owner.discipline_time_plus) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: ADD_TRAIT(hearer, TRAIT_PACIFISM, "Majesty")
 		to_chat(hearer, span_hypnophrase(genderize_decode(owner, "Величие [owner.declent_ru(GENITIVE)] подавляет вас. Перечить %(ему,ей,ему,им)% трудно. Поднять на [owner.ru_p_theirs()] руку немыслимо.")))
 
 	to_chat(owner, span_warning("Ваше величие подавляет волю [count] [declension_ru(count, "свидетеля", "свидетелей", "свидетелей")]!"))
@@ -424,9 +429,8 @@
 	for(var/mob/living/carbon/human/affected_target in affected_targets)
 		if(affected_target)
 			UnregisterSignal(affected_target, list(COMSIG_MOB_APPLY_DAMAGE, COMSIG_ATOM_HITBY))
-			affected_target.remove_overlay(POWERS_LAYER)
+			affected_target.remove_status_effect(/datum/status_effect/presence/majesty, owner) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: remove_overlay(POWERS_LAYER) and REMOVE_TRAIT(affected_target, TRAIT_PACIFISM, "Majesty")
 			to_chat(affected_target, span_hypnophrase(genderize_decode(owner, "Подавляющее величие [owner.declent_ru(GENITIVE)] меркнет, и воля возвращается к вам. Вы помните, что %(он,она,оно,они)% с вами сделал%(,а,о,и)%.")))
-			REMOVE_TRAIT(affected_target, TRAIT_PACIFISM, "Majesty")
 	affected_targets.Cut()
 
 // CRIMSON EDIT ADD START - Majesty pacifism breaks after being attacked
@@ -456,7 +460,7 @@
 	if(attacked_mob == owner)
 		to_chat(attacked_mob, span_phobia("Кровь и боль разбивают ваше царственное спокойствие. Теперь вы можете дать отпор."))	// CORVAX EDIT
 		return
-	attacked_mob.remove_overlay(POWERS_LAYER)
+	attacked_mob.remove_status_effect(/datum/status_effect/presence/majesty, owner) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: attacked_mob.remove_overlay(POWERS_LAYER)
 	to_chat(attacked_mob, span_phobia("Боль рассеивает наваждение. Теперь вы можете дать отпор."))	// CORVAX EDIT
 // CRIMSON EDIT ADD END - Majesty pacifism breaks after being attacked
 
@@ -473,6 +477,11 @@
 	var/presence_succeeded = FALSE
 
 /datum/discipline_power/presence/love/pre_activation_checks(mob/living/target)
+	// CORVAX EDIT START
+	if(target.has_status_effect(/datum/status_effect/blood_bond))
+		to_chat(owner, span_warning("Разум [target.declent_ru(GENITIVE)] уже опутан узами крови — новое очарование не может пробиться сквозь них."))
+		return FALSE
+	// CORVAX EDIT END
 
 	presence_succeeded = presence_check(owner, target, list(STAT_CHARISMA, STAT_EMPATHY), target.st_get_stat(STAT_PERMANENT_WILLPOWER) + 3)	// CORVAX EDIT
 	if(presence_succeeded)
@@ -493,5 +502,11 @@
 		to_chat(owner, span_warning("Вы пленили [target.declent_ru(ACCUSATIVE)] и привязали к себе!"))
 		message_admins("[ADMIN_LOOKUPFLW(target)] has bloodbonded [ADMIN_LOOKUPFLW(src)].")
 		log_game("[key_name(target)] has bloodbonded [key_name(src)] by presence l.6")
+
+// CORVAX EDIT ADD START - PRESENCE_ALERTS
+/datum/discipline_power/presence/proc/remove_presence_overlay(mob/living/carbon/target)
+	if(target && !presence_holds(target))
+		target.remove_overlay(POWERS_LAYER)
+// CORVAX EDIT ADD END
 
 #undef TRAIT_PRESENCE_IMMUNE

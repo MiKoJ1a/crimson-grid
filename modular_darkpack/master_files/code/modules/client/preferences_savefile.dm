@@ -64,6 +64,10 @@
 	alt_job_titles = save_data?["alt_job_titles"] // ALTERNATIVE_JOB_TITLES
 	// discipline_levels is loaded in the parent proc, since validate_quirks() there depends on it.
 
+	// CORVAX EDIT ADD START
+	admin_generation_floor = save_data?["admin_generation_floor"]
+	// CORVAX EDIT ADD END
+
 /// Returns the ids of every discipline this character will spawn with.
 /datum/preferences/proc/get_discipline_ids()
 	var/list/discipline_ids = list()
@@ -94,4 +98,9 @@
 	save_data["guestbook_names"] = guestbook_names
 	save_data["alt_job_titles"] = alt_job_titles // ALTERNATIVE_JOB_TITLES
 	save_data["discipline_levels"] = discipline_levels
+
+	// CORVAX EDIT ADD START
+	save_data["admin_generation_floor"] = admin_generation_floor
+	// CORVAX EDIT ADD END
+
 	savefile.save()

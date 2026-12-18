@@ -96,8 +96,8 @@
 			I.DrawBox("#[chunk]", col + 1, iy)
 
 	var/datum/picture/pic = new
-	pic.picture_name = export_name
-	pic.picture_desc = "A digital painting titled \"[export_name]\"."
+	pic.picture_name = html_encode(export_name) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: pic.picture_name = export_name
+	pic.picture_desc = "A digital painting titled \"[html_encode(export_name)]\"." // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: pic.picture_desc = "A digital painting titled \"[export_name]\"."
 	pic.picture_image = I
 	pic.psize_x = export_w
 	pic.psize_y = export_h

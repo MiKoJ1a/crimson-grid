@@ -27,9 +27,21 @@
 // BEGIN_INCLUDE
 #include "apply_all_clans.dm"
 #include "apply_all_splats.dm"
+#include "atmos_neighbors.dm"
+#include "auspex_aura_hud.dm"
+#include "maptest_no_parallax_levels_hide_space.dm"
+#include "npc_landmark_turfs.dm"
+#include "presence_effect_lifetime.dm"
+#include "presence_entrancement_alert.dm"
+#include "ru_names_shared.dm"
 #include "sale_below_cargo_price.dm"
 #include "sale_below_shop_price.dm"
+#include "shared_turf_air.dm"
+#include "shared_turf_air_breathing.dm"
+#include "snow_cover.dm"
+#include "umbra_void.dm"
 #include "unallocated_transfer_points.dm"
+#include "vampire_generation_empty_slot.dm"
 // END_INCLUDE
 
 #undef TEST_ASSERT

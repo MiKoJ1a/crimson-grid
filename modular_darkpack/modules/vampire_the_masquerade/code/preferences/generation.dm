@@ -4,7 +4,7 @@
 	savefile_identifier = PREFERENCE_CHARACTER
 	priority = PREFERENCE_PRIORITY_WORLD_OF_DARKNESS
 	relevant_inherent_trait = TRAIT_DRINKS_BLOOD
-	minimum = MAX_TRUSTED_GENERATION
+	minimum = LOWEST_GENERATION_LIMIT	// CORVAX EDIT
 	maximum = HIGHEST_GENERATION_LIMIT
 
 /datum/preference/numeric/generation/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
@@ -49,6 +49,9 @@
 		if(12)              return 100
 	return 50
 
+/datum/preference/numeric/generation/create_informed_default_value(datum/preferences/preferences)
+	return rand(get_player_min_generation(preferences), HIGHEST_GENERATION_LIMIT)
+
 /datum/preference/numeric/generation/is_valid(value, datum/preferences/preferences)
 	if(!isnum(value))
 		return FALSE
@@ -56,24 +59,32 @@
 		return TRUE
 	if(preferences?.is_generation_locked())
 		return FALSE
-	if(!length(preferences?.exp))
-		return value >= LOWEST_GENERATION_LIMIT && value <= HIGHEST_GENERATION_LIMIT
+
+	if(value == get_stored_preference(preferences, type))
+		return TRUE
+
+	if(!isnull(preferences?.admin_generation_floor) && value >= preferences.admin_generation_floor)
+		return TRUE
+
 	var/min = get_player_min_generation(preferences)
 	return value >= min && value <= HIGHEST_GENERATION_LIMIT
+
+/// Cached or saved value without creating a default: read_preference on an empty slot writes a default, which calls is_valid again
+/proc/get_stored_preference(datum/preferences/preferences, preference_type)
+	if(isnull(preferences))
+		return null
+	if(preference_type in preferences.value_cache)
+		return preferences.value_cache[preference_type]
+	var/datum/preference/preference = GLOB.preference_entries[preference_type]
+	return preference.read(preferences.get_save_data_for_savefile_identifier(preference.savefile_identifier), preferences)
 
 /datum/preference/numeric/generation/deserialize(input, datum/preferences/preferences)
 	if(istext(input))
 		input = text2num(input)
 	if(!isnum(input))
 		input = HIGHEST_GENERATION_LIMIT
-	if(preferences?.generation_write_bypass)
-		return clamp(round(input), LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
-	if(preferences?.is_generation_locked())
-		return clamp(round(input), LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
-	if(!length(preferences?.exp))
-		return clamp(round(input), LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
-	var/min = get_player_min_generation(preferences)
-	return clamp(round(input), min, HIGHEST_GENERATION_LIMIT)
+
+	return clamp(round(input), LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
 
 /datum/preference/numeric/generation/post_write(value, datum/preferences/preferences)
 	. = ..()

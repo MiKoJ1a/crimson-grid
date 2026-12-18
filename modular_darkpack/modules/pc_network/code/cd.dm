@@ -22,7 +22,7 @@
 	. += span_notice("It contains [length(tracks)] track\s:")
 	for(var/i in 1 to length(tracks))
 		var/datum/media_track/T = tracks[i]
-		. += span_notice("  [i]. [T.title] — [T.artist] ([round(T.duration / 10)]s)")
+		. += span_notice("  [i]. [html_encode(T.title)] — [html_encode(T.artist)] ([round(T.duration / 10)]s)") // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: . += span_notice("  [i]. [T.title] — [T.artist] ([round(T.duration / 10)]s)")
 
 /// Adds a track. Returns FALSE if the disc is full or the arguments are invalid.
 /obj/item/pc_cd/proc/burn_track(url, title, artist, genre, duration)
@@ -34,13 +34,7 @@
 	var/datum/media_track/new_track = new /datum/media_track(url, title, duration, artist, genre)
 	tracks += new_track
 
-	// Nice name / desc once the first track is burned
-	if(length(tracks) == 1)
-		name = "CD: [title]"
-		desc = "A burned CD. [title] by [artist]."
-	else
-		name = "CD: [tracks[1].title] + [length(tracks) - 1] more"
-		desc = "A burned multi-track CD ([length(tracks)] tracks)."
+	update_labels() // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: the name and desc were built here from the raw track fields
 
 	return TRUE
 
@@ -51,11 +45,11 @@
 			desc = initial(desc)
 		if(1)
 			var/datum/media_track/T = tracks[1]
-			name = "CD: [T.title]"
-			desc = "A burned CD. [T.title] by [T.artist]."
+			name = "CD: [html_encode(T.title)]" // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: name = "CD: [T.title]"
+			desc = "A burned CD. [html_encode(T.title)] by [html_encode(T.artist)]." // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: desc = "A burned CD. [T.title] by [T.artist]."
 		else
 			var/datum/media_track/T = tracks[1]
-			name = "CD: [T.title] + [length(tracks) - 1] more"
+			name = "CD: [html_encode(T.title)] + [length(tracks) - 1] more" // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: name = "CD: [T.title] + [length(tracks) - 1] more"
 			desc = "A burned multi-track CD ([length(tracks)] tracks)."
 
 /// Removes the track at the given 1-based index. Returns FALSE if out of range.

@@ -198,6 +198,7 @@
 						to_chat(user, span_alert("Операция отклонена: недостаточно средств."))
 						return
 					//used_account.process_credit_fraud(user, product.price)
+					used_account.sms_purchase(product.price, product.name, src) // CORVAX EDIT ADD - BANK_SMS
 				else if(istype(held_item, /obj/item/stack/dollar))
 // CRIMSON EDIT START - Cash Purchase Update
 //					if(!held_item.use(product.price))
