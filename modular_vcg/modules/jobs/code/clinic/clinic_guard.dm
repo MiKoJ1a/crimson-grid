@@ -24,7 +24,7 @@
 
 	description = "Вы санитар клиники. Ваша главная забота - безопасность врачей, пациентов и оборудования."
 	minimum_masquerade = 0
-	maximal_generation = 10
+	//	maximal_generation = 10	// CORVAX EDIT REMOVE
 	maximum_immortal_age = 100
 
 	tgui_icon = FA_ICON_HELMET_UN

@@ -319,6 +319,7 @@
 	SSjob.equip_rank(character, job, character.client)
 	job.after_latejoin_spawn(character)
 
+	/* CORVAX EDIT REMOVE
 	#define IS_NOT_CAPTAIN 0
 	#define IS_ACTING_CAPTAIN 1
 	#define IS_FULL_CAPTAIN 2
@@ -337,6 +338,7 @@
 	#undef IS_NOT_CAPTAIN
 	#undef IS_ACTING_CAPTAIN
 	#undef IS_FULL_CAPTAIN
+	*/
 
 	SSticker.minds += character.mind
 	character.client.init_verbs() // init verbs for the late join

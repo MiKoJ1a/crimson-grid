@@ -15,8 +15,8 @@
 	tgui_icon = FA_ICON_SOAP
 
 	description = "Следите за чистотой улиц. Вам платят за то, чтобы вы помалкивали обо всём, что видите."
-	maximal_generation = 11
-	maximum_immortal_age = 100
+	//	maximal_generation = 11	// CORVAX EDIT REMOVE
+	//	maximum_immortal_age = 100	// CORVAX EDIT REMOVE
 	minimum_masquerade = 0
 
 /datum/outfit/job/vampire/janitor
