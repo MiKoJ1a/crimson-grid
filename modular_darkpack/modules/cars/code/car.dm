@@ -637,10 +637,7 @@
 
 //Dump one guy out of the car.
 /obj/darkpack_car/proc/empty_occupant(mob/living/dumpe)
-	// CRIMSON EDIT ADDITION START - Scooter
-	if(occupants_visible)
-		hide_occupant(dumpe)
-	// CRIMSON EDIT ADDITION END
+	// CORVAX EDIT REMOVAL - Rider visuals are cleaned up in Exited().
 	dumpe.forceMove(loc)
 
 	var/list/exit_side = list(
@@ -667,6 +664,10 @@
 	if(!isliving(gone))
 		return
 	var/mob/living/rider = gone
+	// CORVAX EDIT ADD START - Forced exits bypass empty_occupant().
+	if(occupants_visible)
+		hide_occupant(rider)
+	// CORVAX EDIT ADD END
 	if(rider == driver)
 		driver = null
 	else

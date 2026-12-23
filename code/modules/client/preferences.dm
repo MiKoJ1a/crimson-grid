@@ -127,7 +127,9 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 /datum/preferences/New(client/parent)
 	src.parent = parent
 
-	max_save_slots = CONFIG_GET(number/max_save_slots) // DARKPACK EDIT ADD
+	// CORVAX EDIT CHANGE START - Pool character slots regardless of membership.
+	max_save_slots = CONFIG_GET(number/max_save_slots) + CONFIG_GET(number/extra_save_slots_byond_member) + CONFIG_GET(number/extra_save_slots_donator)
+	// CORVAX EDIT CHANGE END
 
 	for (var/middleware_type in subtypesof(/datum/preference_middleware))
 		middleware += new middleware_type(src)
@@ -686,5 +688,4 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		to_chat(parent, span_warning("Не удалось проверить вашу подписку BYOND: сбой соединения. Попробуйте переподключиться, либо серверы BYOND сейчас недоступны."))
 
 	unlock_content = !!byond_member
-	if(unlock_content)
-		max_save_slots = CONFIG_GET(number/max_save_slots) + CONFIG_GET(number/extra_save_slots_byond_member) // DARKPACK EDIT CHANGE
+	// CORVAX EDIT REMOVAL - BYOND slots are included in New() for everyone.
