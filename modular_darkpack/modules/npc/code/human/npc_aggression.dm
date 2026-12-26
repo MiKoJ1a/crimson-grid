@@ -15,6 +15,8 @@
 		if (move_intent == MOVE_INTENT_WALK)
 			toggle_move_intent()
 
+		if(danger_source != victim && victim.ckey && (attacked || istype(src, /mob/living/carbon/human/npc/police))) // CORVAX EDIT ADD
+			log_combat(src, victim, "turned hostile toward", addition = attacked ? "(was attacked)" : "(warrant)") // CORVAX EDIT ADD
 		danger_source = victim
 		if(attacked)
 			last_attacker = victim

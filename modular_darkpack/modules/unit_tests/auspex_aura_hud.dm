@@ -1,4 +1,4 @@
-/// Aura images keep only the particle holder in vis_contents and reach only viewers near them
+/// Aura images keep only the smoke and the layer holder in vis_contents and reach only viewers near them
 /datum/unit_test/auspex_aura_hud
 
 /datum/unit_test/auspex_aura_hud/Run()
@@ -11,8 +11,9 @@
 	var/mob/dead/observer/ghost = allocate(/mob/dead/observer)
 
 	var/image/aura_image = target.hud_list[AUSPEX_AURA_HUD]
-	TEST_ASSERT(length(aura_image.vis_contents) <= 1, "the aura image holds [length(aura_image.vis_contents)] objects in vis_contents")
-	TEST_ASSERT(length(aura_image.overlays) >= 4, "the aura layers are missing from the image overlays")
+	TEST_ASSERT(length(aura_image.vis_contents) <= 2, "the aura image holds [length(aura_image.vis_contents)] objects in vis_contents")
+	var/obj/effect/aura_overlay/aura_layers = locate() in aura_image.vis_contents
+	TEST_ASSERT(length(aura_layers?.overlays) >= 4, "the aura layers are missing from the layer holder overlays")
 	TEST_ASSERT(aura_hud.hud_atoms_all_z_levels[target], "a human is not an aura HUD atom")
 	TEST_ASSERT(!aura_hud.hud_atoms_all_z_levels[ghost], "an observer is an aura HUD atom")
 

@@ -158,7 +158,7 @@ function SplatsPageInner(props: SplatsPageInnerProps) {
                         splatsKey !== data.character_preferences.misc.splats
                       ) {
                         setPendingConfirm(() => () => {
-                          act('clear_discipline_levels');
+                          // CORVAX EDIT REMOVAL - The server resets disciplines on change.
                           setSplats(splatsKey);
                         });
                       }

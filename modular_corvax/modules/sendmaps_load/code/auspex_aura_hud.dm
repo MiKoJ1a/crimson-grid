@@ -52,7 +52,6 @@
 	return TRUE
 
 /datum/atom_hud/data/auspex_aura/on_look_z_level_changed(atom/movable/user, turf/old_turf, turf/new_turf)
-	SIGNAL_HANDLER
 	var/datum/aura_sight/sight = sight_by_viewer[user]
 	sight?.refresh(new_turf)
 	return ..()

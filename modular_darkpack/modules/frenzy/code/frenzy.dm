@@ -10,14 +10,15 @@
 	set_jitter_if_lower(1 SCENES)
 
 	message_admins("[ADMIN_LOOKUPFLW(src)] has entered frenzy[target ? " targeting [ADMIN_LOOKUPFLW(target)]": ""]. ([source])")
-	log_combat(src, (src || target), "has frenzied on because of \"[source]\" on")
+	log_combat(src, (target || src), "has frenzied on because of \"[source]\" on") // CORVAX EDIT CHANGE
 
 	if(fleeing)
 		to_chat(src, span_danger("БЕГИ."))
 		src.balloon_alert(src, "беги!")
 		apply_status_effect(/datum/status_effect/frenzy/flee, target)
 	else
-		to_chat(src, span_bolddanger(get_kindred_splat(src) ? "БЕЗУМИЕ." : "БЕШЕНСТВО."))
+		var/frenzy_word = get_kindred_splat(src) ? "БЕЗУМИЕ." : "БЕШЕНСТВО."
+		to_chat(src, span_bolddanger(frenzy_word))
 		src.balloon_alert(src, get_kindred_splat(src) ? "безумие!" : "бешенство!")
 		if(get_kindred_splat(src))
 			apply_status_effect(/datum/status_effect/frenzy/vampire_hunger, target)

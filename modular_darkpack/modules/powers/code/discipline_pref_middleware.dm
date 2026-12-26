@@ -26,35 +26,13 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!ispath(splat, /datum/splat/vampire))
 		return TRUE
 
-	// check for at least one discipline, store how many discipline points spent, count how many disciplines they have
-	var/discipline_count
-	var/discipline_points_spent
-	var/has_any_discipline = FALSE
+	// CORVAX EDIT CHANGE START - Readiness and latejoin check the budget separately.
 	for(var/disc in client.prefs.discipline_levels)
-		var/level = client.prefs.discipline_levels[disc]
-		discipline_points_spent += level
-		discipline_count++
-		if(level > 0 && !has_any_discipline)
-			has_any_discipline = TRUE
-
-	var/discipline_points_budget
-	if(ispath(splat, /datum/splat/vampire/kindred))
-		var/immortal_age = client.prefs.read_preference(/datum/preference/numeric/immortal_age)
-		discipline_points_budget = get_discipline_point_budget(immortal_age)["points"]
-	else if(ispath(splat, /datum/splat/vampire/ghoul))
-		discipline_points_budget = get_ghoul_discipline_budget(discipline_count)["points"]
-
-	// we are assuming that diablerists gain discipline points or disciplines, and ghouls may potentially have these set higher than they can normally achieve.
-	if(discipline_points_spent > discipline_points_budget && !client.prefs.read_preference(/datum/preference/toggle/diablerist) && !ispath(splat, /datum/splat/vampire/ghoul))
-		tgui_alert(src, "На Дисциплины потрачено пунктов: [discipline_points_spent], а вашему персонажу доступно только [discipline_points_budget]! Исправьте настройки персонажа, прежде чем входить в игру.", "Перерасход пунктов Дисциплин", list("OK"))
-		return FALSE
-
-	// CORVAX EDIT CHANGE START
-	if(!has_any_discipline)
-		var/choice = tgui_alert(src, "Вы не распределили ни одной точки Дисциплин! Персонаж появится в игре без Дисциплин (кроме врождённых). Вы уверены?", "Дисциплины не настроены", list("Да, войти", "Назад"))
-		return choice == "Да, войти"
+		if(client.prefs.discipline_levels[disc] > 0)
+			return TRUE
+	var/choice = tgui_alert(src, "Вы не распределили ни одной точки Дисциплин! Персонаж появится в игре без Дисциплин (кроме врождённых). Вы уверены?", "Дисциплины не настроены", list("Да, войти", "Назад"))
+	return choice == "Да, войти"
 	// CORVAX EDIT CHANGE END
-	return TRUE
 
 // discipline weights (trusted players arent affected by these)
 // 5 possible total disciplines
@@ -129,7 +107,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 /datum/preference_middleware/disciplines
 	action_delegations = list(
 		"set_discipline_level" = PROC_REF(set_discipline_level),
-		"clear_discipline_levels" = PROC_REF(clear_discipline_levels)
+		// CORVAX EDIT REMOVAL - Only the server resets disciplines after a preference change.
 	)
 
 /datum/preference_middleware/disciplines/get_ui_data(mob/user)
@@ -248,8 +226,10 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/discipline = params["discipline"]
 	var/new_level = text2num(params["level"])
 
-	if(!discipline || isnull(new_level))
+	// CORVAX EDIT CHANGE START - A click can arrive after an external slot change.
+	if(isnull(new_level) || !(discipline in preferences.discipline_levels))
 		return FALSE
+	// CORVAX EDIT CHANGE END
 
 	new_level = round(new_level)
 
@@ -289,17 +269,14 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	preferences.save_character()
 	return TRUE
 
-/datum/preference_middleware/disciplines/proc/clear_discipline_levels(list/params, mob/user)
+// CORVAX EDIT CHANGE START - CHARACTER_SHEET
+/// Called after pre_set_preference permits the change. Never keep dots from the old clan.
+/datum/preference_middleware/disciplines/proc/clear_discipline_levels()
 	SHOULD_NOT_SLEEP(TRUE)
-
-	if(!isnewplayer(user) && ("[user.client.prefs.default_slot]" in user.persistent_client.joined_as_slots))
-		to_chat(user, span_warning("Нельзя менять точки Дисциплин у персонажа, который уже играл в этом раунде."))
-		return FALSE
+	preferences.discipline_levels = list()
 	var/clan_value = preferences.read_preference(/datum/preference/choiced/subsplat/vampire_clan)
-	if(!clan_value)
-		return FALSE
-	preferences.discipline_levels = list() // restore them to default
-	var/datum/subsplat/vampire_clan/clan_datum = get_vampire_clan(clan_value) // then give them their default clan discs. clear_discipline_levels fires from changing clans
+	var/datum/subsplat/vampire_clan/clan_datum = clan_value ? get_vampire_clan(clan_value) : null
+	// CORVAX EDIT CHANGE END
 	if(clan_datum)
 		// CORVAX EDIT CHANGE START
 		for(var/disc_type in clan_datum.clan_disciplines)

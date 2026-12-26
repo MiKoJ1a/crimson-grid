@@ -59,9 +59,6 @@
 	if(HAS_TRAIT(target, TRAIT_IN_FRENZY))
 		theirpower += 2
 
-	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))	// CORVAX EDIT
-		theirpower += 10
-
 	if(target.st_get_stat(STAT_COURAGE) > 0)	// CORVAX EDIT
 		courage += target.st_get_stat(STAT_COURAGE) + 3
 
@@ -72,11 +69,16 @@
 			theirpower -= 1
 
 	var/successes = SSroll.storyteller_roll_datum(owner, target, difficulty = theirpower, applic_stats = using_stats, numerical = TRUE)
+	log_combat(owner, target, "rolled Presence '[name]' on", addition = "([successes] successes vs difficulty [theirpower][successes < 0 ? ", botch" : ""][successes <= 0 || HAS_TRAIT(target, TRAIT_TRUE_FAITH) ? ", resisted" : ", affected"])") // CORVAX EDIT ADD
 
 	//botch
 	if(successes < 0)
 		ADD_TRAIT(target, TRAIT_PRESENCE_IMMUNE, TRAIT_GENERIC)
 		to_chat(owner, span_warning("Попытка применить Величие к этой цели закончилась провалом: до конца ночи Дисциплина на неё не подействует."))
+		return FALSE
+
+	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))	// CORVAX EDIT ADD
+		to_chat(owner, span_warning("Ваши чары не работают на [target.declent_ru(ACCUSATIVE)]!"))
 		return FALSE
 
 	//number of successes is rather critical for the efficacy of the power
@@ -168,6 +170,7 @@
 		to_chat(target, span_yellowteamradio(genderize_decode(owner, "Вас неудержимо тянет к [owner.declent_ru(DATIVE)], и каждое слово звучит убедительно - что бы [owner.ru_p_they()] ни говорил%(,а,о,и)%!")))
 		target.apply_status_effect(STATUS_EFFECT_AWE, owner)
 		affected_targets += target
+		log_combat(owner, target, "awed", addition = "with Presence 'Awe' ([successes] successes vs difficulty 7, [targets_to_affect] targets allowed)") // CORVAX EDIT ADD
 
 	var/affected_count = length(affected_targets)
 	if(affected_count > 0)
@@ -220,6 +223,7 @@
 					target.Stun(1 TURNS)	//~5 seconds
 					target.emote("tremble")	//Shaking emote for visibility
 					target.emote(pick("scream","cry"))	//Audible emote
+					log_combat(owner, target, "made cower", addition = "with Presence 'Dread Gaze' ([successes] successes, stunned)") // CORVAX EDIT ADD
 					target.apply_status_effect(/datum/status_effect/dread_gaze)	//Debuffs for set time
 				REMOVE_TRAIT(owner, TRAIT_IMMOBILIZED, DISCIPLINE_TRAIT(type))
 				return TRUE
@@ -243,19 +247,23 @@
 				target.Stun(1 TURNS)
 				target.emote("tremble")
 				target.emote(pick("scream","cry"))
+				log_combat(owner, target, "made cower", addition = "with Presence 'Dread Gaze' ([successes] successes, stunned)") // CORVAX EDIT ADD
 				target.apply_status_effect(/datum/status_effect/dread_gaze)
 			REMOVE_TRAIT(owner, TRAIT_IMMOBILIZED, DISCIPLINE_TRAIT(type))
 			return TRUE
+		log_combat(owner, target, "made flee", addition = "with Presence 'Dread Gaze' ([successes] successes)") // CORVAX EDIT ADD
 		to_chat(target, span_phobia("Вас переполняет невыносимый ужас! Прочь, как можно дальше от [owner.declent_ru(GENITIVE)]!"))
 		to_chat(owner, span_warning("[target] в ужасе бежит от вас прочь!"))
 		GLOB.move_manager.move_away(target, owner, 10, target.cached_multiplicative_slowdown, 1 SCENES)
 	else if(successes == 2)
 		to_chat(target, span_phobia("Вас переполняет невыносимый ужас! Вы вынуждены отступить от [owner.declent_ru(GENITIVE)]!"))
 		to_chat(owner, span_warning("[target] в ужасе отступает от вас!"))
+		log_combat(owner, target, "made retreat", addition = "with Presence 'Dread Gaze' ([successes] successes)") // CORVAX EDIT ADD
 		GLOB.move_manager.move_away(target, owner, 10, target.cached_multiplicative_slowdown, 6 SECONDS)
 	else
 		to_chat(target, span_phobia("[owner] внушает вам неодолимый ужас! Вы не в силах поднять на [owner.ru_p_them()] руку до конца сцены."))
 		to_chat(owner, span_warning("Ваш взгляд парализует волю [target.declent_ru(GENITIVE)] к сопротивлению."))
+		log_combat(owner, target, "pacified", addition = "with Presence 'Dread Gaze' ([successes] successes)") // CORVAX EDIT ADD
 		target.apply_status_effect(/datum/status_effect/presence/dread, owner, 1 SCENES) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: TRAIT_PACIFISM "Dread Gaze" removed by a timer
 
 /datum/discipline_power/presence/dread_gaze/deactivate(mob/living/carbon/human/target)
@@ -291,7 +299,7 @@
 	if(!.)
 		to_chat(owner, span_warning("Ваши слова, похоже, не очаровали [target.declent_ru(ACCUSATIVE)]."))
 		return
-	log_combat(owner, target, "Used Presence Entrancement")
+	log_combat(owner, target, "entranced", addition = "with Presence 'Entrancement' ([successes] successes, [successes] minutes)") // CORVAX EDIT CHANGE
 
 	apply_presence_overlay(target)
 	to_chat(target, span_hypnophrase(genderize_decode(owner, "[owner] всецело очаровывает вас. Отныне вы с радостью служите %(ему,ей,ему,им)%.")))
@@ -418,6 +426,7 @@
 		affected_targets[hearer] = TRUE
 		watch_for_attacks(hearer) // CRIMSON EDIT
 		hearer.apply_status_effect(/datum/status_effect/presence/majesty, owner, duration_length + owner.discipline_time_plus) // CORVAX EDIT CHANGE - PRESENCE_ALERTS - ORIGINAL: ADD_TRAIT(hearer, TRAIT_PACIFISM, "Majesty")
+		log_combat(owner, hearer, "subdued", addition = "with Presence 'Majesty' (pacified, [successes] successes vs difficulty [difficulty])") // CORVAX EDIT ADD
 		to_chat(hearer, span_hypnophrase(genderize_decode(owner, "Величие [owner.declent_ru(GENITIVE)] подавляет вас. Перечить %(ему,ей,ему,им)% трудно. Поднять на [owner.ru_p_theirs()] руку немыслимо.")))
 
 	to_chat(owner, span_warning("Ваше величие подавляет волю [count] [declension_ru(count, "свидетеля", "свидетелей", "свидетелей")]!"))
@@ -496,12 +505,12 @@
 		to_chat(owner, span_warning("Разум [target.declent_ru(GENITIVE)] не поддался вашим чарам!"))
 		message_admins("[ADMIN_LOOKUPFLW(target)] has attempted to bloodbond [ADMIN_LOOKUPFLW(src)] (UNBONDABLE/UNBONDING).")
 		to_chat(target, span_phobia("От [owner.declent_ru(GENITIVE)] исходит властная аура, требующая любви... но вы ожесточаете сердце и отворачиваетесь от этого противоестественного очарования."))
-		log_game("[key_name(target)] has attempted to use love [key_name(src)].")
+		log_combat(owner, target, "failed to bloodbond with Presence 'Love'") // CORVAX EDIT CHANGE
 	else
 		target.apply_status_effect(/datum/status_effect/blood_bond, owner)
 		to_chat(owner, span_warning("Вы пленили [target.declent_ru(ACCUSATIVE)] и привязали к себе!"))
 		message_admins("[ADMIN_LOOKUPFLW(target)] has bloodbonded [ADMIN_LOOKUPFLW(src)].")
-		log_game("[key_name(target)] has bloodbonded [key_name(src)] by presence l.6")
+		log_combat(owner, target, "bloodbonded with Presence 'Love'") // CORVAX EDIT CHANGE
 
 // CORVAX EDIT ADD START - PRESENCE_ALERTS
 /datum/discipline_power/presence/proc/remove_presence_overlay(mob/living/carbon/target)

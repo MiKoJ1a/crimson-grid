@@ -43,6 +43,7 @@
 
 	if(!(living_target in enemies))
 		enemies += living_target
+		log_combat(friend, living_target, "ordered an attack on", parent) // CORVAX EDIT ADD
 		RegisterSignal(living_target, COMSIG_LIVING_DEATH, PROC_REF(on_enemy_death), override = TRUE)
 
 	parent.ai_controller.set_blackboard_key(BB_CURRENT_PET_TARGET, living_target)

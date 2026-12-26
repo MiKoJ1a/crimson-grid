@@ -49,6 +49,9 @@ GLOBAL_LIST_EMPTY(ru_names)
 		return
 	var/toml_path = "[PATH_TO_TRANSLATE_DATA]/ru_names.toml"
 	if(!fexists(file(toml_path)))
+		load_failed = TRUE
+		GLOB.ru_names = list()
+		stack_trace("[toml_path] is missing, objects keep their English names")
 		return
 	try
 		GLOB.ru_names = rustg_read_toml_file(toml_path)

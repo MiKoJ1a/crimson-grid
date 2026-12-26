@@ -34,6 +34,10 @@
 		return FALSE
 
 	var/datum/st_stat/stat_path = preferences.preference_storyteller_stats[text2path(params["stat"])]
+	// CORVAX EDIT ADD START - Only editable scores have purchase buttons.
+	if(!stat_path?.editable || stat_path.type == stat_path.abstract_type)
+		return FALSE
+	// CORVAX EDIT ADD END
 	var/datum/st_stat/abstract_stat = preferences.preference_storyteller_stats[stat_path.abstract_type]
 	var/datum/st_stat/freebie_point_stat = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
 	var/old_value = stat_path.get_pure_score()
@@ -42,19 +46,16 @@
 	if(!stat_path.can_increase_score(1)) // Have we reached the max_score of the stat?
 		return FALSE // If we have, then return early.
 
-	if((stat_path.get_pure_score() + 1) > stat_path.starting_score)
-		if(abstract_stat.can_decrease_points(1)) // Can we spend points on this stat?
-			abstract_stat.decrease_points(1) // Spend a point.
-		else
-			if(freebie_point_stat.can_decrease_freebie_points(stat_path.freebie_point_cost)) // Can we spend freebie points instead?
-				freebie_point_stat.decrease_freebie_points(stat_path.freebie_point_cost) // If we can spend freebie points, decrease them.
-			else
-				return FALSE // If we can't spend freebie points, then return early.
-
-	stat_path.increase_score(1) // By this point we know we have spend either a point, or the appropriate freebie cost for this stat, and it is not max_score. So increase it by one.
+	// CORVAX EDIT CHANGE START - Character sheet
+	if(old_value >= stat_path.starting_score && !abstract_stat.decrease_points(1))
+		if(!freebie_point_stat.decrease_freebie_points(stat_path.freebie_point_cost))
+			return FALSE
+		abstract_stat.freebie_cost_spent += stat_path.freebie_point_cost
+	stat_path.increase_score(1)
+	// CORVAX EDIT CHANGE END
 
 	if(stat_path.stat_flags & AFFECTS_STATS)
-		update_middleware_stats(preferences.preference_storyteller_stats)
+		preferences.update_derived_stats() // CORVAX EDIT CHANGE ORIGINAL: update_middleware_stats(preferences.preference_storyteller_stats)
 
 
 	var/new_value = stat_path.get_pure_score()
@@ -70,6 +71,10 @@
 		return FALSE
 
 	var/datum/st_stat/stat_path = preferences.preference_storyteller_stats[text2path(params["stat"])]
+	// CORVAX EDIT ADD START - Only editable scores have purchase buttons.
+	if(!stat_path?.editable || stat_path.type == stat_path.abstract_type)
+		return FALSE
+	// CORVAX EDIT ADD END
 	var/datum/st_stat/abstract_stat = preferences.preference_storyteller_stats[stat_path.abstract_type]
 	var/datum/st_stat/freebie_point_stat = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
 	var/old_value = stat_path.get_pure_score()
@@ -77,16 +82,19 @@
 	if(!stat_path.can_decrease_score(1))
 		return FALSE
 
-	if((stat_path.get_pure_score() - 1) >= stat_path.starting_score)
-		if(freebie_point_stat.can_increase_freebie_points(stat_path.freebie_point_cost)) // Can we regain freebie points?
-			freebie_point_stat.increase_freebie_points(stat_path.freebie_point_cost) // Regain freebie points.
+	// CORVAX EDIT CHANGE START - Character sheet
+	if(old_value > stat_path.starting_score)
+		// The shared pool can refuse the refund if an edited save has mismatched counters.
+		if(abstract_stat.freebie_cost_spent >= stat_path.freebie_point_cost && freebie_point_stat.increase_freebie_points(stat_path.freebie_point_cost))
+			abstract_stat.freebie_cost_spent -= stat_path.freebie_point_cost
 		else
-			abstract_stat.increase_points(1) // Regain a score point.
+			abstract_stat.increase_points(1)
+	// CORVAX EDIT CHANGE END
 
 	stat_path.decrease_score(1) // By this point we know we have regained either a point, or the appropriate freebie cost for this stat, and it is not min_score. So decrease it by one.
 
 	if(stat_path.stat_flags & AFFECTS_STATS)
-		update_middleware_stats(preferences.preference_storyteller_stats)
+		preferences.update_derived_stats() // CORVAX EDIT CHANGE ORIGINAL: update_middleware_stats(preferences.preference_storyteller_stats)
 
 	var/new_value = stat_path.get_pure_score()
 	var/real_name = user.client.prefs.read_preference(/datum/preference/name/real_name)
@@ -103,19 +111,12 @@
 	var/real_name = user.client.prefs.read_preference(/datum/preference/name/real_name)
 	user.log_message("reset all stats to default values on '[real_name]'", LOG_STATS)
 
-	preferences.preference_storyteller_stats = list()
-	preferences.preference_storyteller_stats = create_new_stat_prefs(preferences.preference_storyteller_stats)
-
-	// CORVAX EDIT ADD
-	var/datum/st_stat/freebie/freebie_stat = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
-	if(freebie_stat)
-		var/quirk_balance = 0
-		for(var/quirk_name in preferences.all_quirks)
-			var/datum/quirk/quirk_type = SSquirks.quirks[quirk_name]
-			if(isnull(quirk_type))
-				continue
-			quirk_balance -= initial(quirk_type.value)
-		freebie_stat.set_points(freebie_stat.get_points() + quirk_balance)
-	// CORVAX EDIT END
+	// CORVAX EDIT CHANGE START - Character sheet
+	preferences.preference_storyteller_stats = create_new_stat_prefs()
+	// A manual reset creates a fresh pool. Keep the cost of the traits still on the sheet.
+	var/datum/st_stat/freebie/budget = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
+	budget?.increase_points(preferences.GetQuirkBalance() - SSquirks.default_quirk_points)
+	// CORVAX EDIT CHANGE END
+	preferences.update_derived_stats() // CORVAX EDIT
 
 	return TRUE

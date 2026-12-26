@@ -38,6 +38,7 @@ GLOBAL_LIST_EMPTY(fuseboxes)
 //they shouldnt really ever be destroyed, but...
 /obj/fusebox/Destroy()
 	GLOB.fuseboxes -= src
+	QDEL_NULL(soundloop) // CORVAX EDIT ADD
 	return ..()
 
 /obj/fusebox/update_icon_state()

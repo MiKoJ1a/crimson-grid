@@ -58,7 +58,7 @@
 	body_parts_covered = CHEST|GROIN|LEGS|FEET|ARMS|HANDS
 	cold_protection = CHEST|GROIN|LEGS|FEET|ARMS|HANDS
 	heat_protection = CHEST|GROIN|LEGS|FEET|ARMS|HANDS
-	clothing_traits = list(TRAIT_BRAWLING_KNOCKDOWN_BLOCKED)
+	clothing_traits = list(TRAIT_BRAWLING_KNOCKDOWN_BLOCKED, TRAIT_VAMPBITE_BLOCKED)	// CORVAX EDIT +TRAIT_VAMPBITE_BLOCKED
 
 /obj/item/clothing/suit/vampire/darkpack_ert/swat_armor/fbi
 	name = "\improper FBI SWAT vest"

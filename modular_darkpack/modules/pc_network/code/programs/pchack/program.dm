@@ -219,6 +219,7 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 				return TRUE
 			if(!roll_intrusion(user, net, target, device_id, hack.name, hack.difficulty_mod))
 				return TRUE
+			user?.log_message("hacked [target] ([device_id]) with [hack.name] from [computer]", LOG_GAME) // CORVAX EDIT ADD
 			add_result(hack.execute(src, target, user))
 			return TRUE
 
@@ -247,6 +248,7 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 			if(!roll_intrusion(user, net, target, device_id, "Forced action", HACK_ACTION_DIFFICULTY_MOD))
 				return TRUE
 			callback.Invoke(null, user)
+			user?.log_message("forced the action '[device_action[AUTOMATION_NAME]]' on [target] ([device_id]) from [computer]", LOG_GAME) // CORVAX EDIT ADD
 			add_result("Forced '[device_action[AUTOMATION_NAME]]' on [device_id].")
 			return TRUE
 

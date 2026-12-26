@@ -33,13 +33,15 @@
 /turf/open/floor/city/toilet/large
 	name = "plating"
 	icon_state = "toilet_large1"
-	base_icon_state = "toilet_large1"
+	base_icon_state = "toilet_large"
 
+/* CORVAX EDIT REMOVAL
 /turf/open/floor/city/toilet/large/Initialize(mapload)
 	. = ..()
 	if(icon_state == src::icon_state)
 		icon_state = "toilet_large[rand(1, 9)]"
 	base_icon_state = icon_state
+*/
 
 /turf/open/floor/city/clinic
 	name = "plating"
@@ -79,27 +81,31 @@
 	icon_state = "industrial_large1"
 	base_icon_state = "industrial_large"
 
+/* CORVAX EDIT REMOVAL
 /turf/open/floor/city/industrial/large/Initialize(mapload)
 	. = ..()
 	if(icon_state == src::icon_state)
 		icon_state = "[base_icon_state][rand(1, 9)]"
 	base_icon_state = icon_state
+*/
 
 /turf/open/floor/city/circled
 	name = "fancy plating"
 	icon_state = "circle1"
 	base_icon_state = "circle"
+	var/circle_variations = 8	// CORVAX EDIT ADD
 
 /turf/open/floor/city/circled/Initialize(mapload)
 	. = ..()
-	if(icon_state == src::icon_state)
-		icon_state = "[base_icon_state][rand(1, 8)]"
+	if(circle_variations && icon_state == src::icon_state)	// CORVAX EDIT ADD
+		icon_state = "[base_icon_state][rand(1, circle_variations)]"
 	base_icon_state = icon_state
 
 /turf/open/floor/city/circled/large
 	name = "fancy plating"
 	icon_state = "circle_large"
 	base_icon_state = "circle_large"
+	circle_variations = 0	// CORVAX EDIT ADD
 
 /turf/open/floor/city/church
 	name = "fancy plating"

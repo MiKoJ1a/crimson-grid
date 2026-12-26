@@ -76,6 +76,7 @@
 	if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
 		return
 
+	log_combat(owner, target, "stole [stolen_item] from", addition = "with [name]") // CORVAX EDIT ADD
 	stolen_item.remove_item_from_storage(get_turf(owner), owner)
 	owner.put_in_hands(stolen_item)
 
@@ -304,6 +305,7 @@
 				var/mob/living/carbon/C = answerer
 				var/obj/item/organ/tongue/tongue = locate(/obj/item/organ/tongue) in C.organs
 				if(tongue)
+					C.log_message("lost their tongue by failing a Mytherceria riddle.", LOG_ATTACK) // CORVAX EDIT ADD
 					tongue.Remove(C)
 			to_chat(answerer,
 				span_danger("ЗАГАДКА УСКОЛЬЗАЕТ И ВЫРЫВАЕТ ВАШ ЛЖИВЫЙ ЯЗЫК."))

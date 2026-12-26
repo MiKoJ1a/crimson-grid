@@ -508,6 +508,7 @@
 	name = "police duty vest"
 	icon_state = "pdvest"
 	desc = "Лёгкий бронежилет с маркировкой SFPD для несения службы."
+/* CORVAX EDIT REMOVE - LETS POLICE WEAR THEIR GUNS
 	// CRIMSON EDIT ADD START - POLICE EQUIPMENT
 	allowed = list(
 		/obj/item/card/id,
@@ -522,6 +523,7 @@
 
 	)
 	// CRIMSON EDIT ADD END - POLICE EQUIPMENT
+*/
 	custom_price = 50
 
 /obj/item/clothing/suit/vampire/vest/police/fbivest

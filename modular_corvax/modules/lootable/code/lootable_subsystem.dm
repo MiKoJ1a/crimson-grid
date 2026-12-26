@@ -34,7 +34,7 @@ SUBSYSTEM_DEF(loot)
 	var/timestamp = time2text(round_elapsed, "hh:mm:ss")
 
 	log_game("LOOT: Активация лутбоксов — активировано [activated] из [total] (неактивных было: [initial_inactive]).")
-	message_admins("\[[timestamp]\] Активировано [activated] лутбоксов из [initial_inactive] неактивных. ([total - initial_inactive]/[total])")
+	message_admins("\[[timestamp]\] Активировано [activated] лутбоксов из [initial_inactive] неактивных. ([total - initial_inactive + activated]/[total])")
 
 	var/delay = cooldown_base + rand(-cooldown_variance, cooldown_variance)
 	cooldown_base += cooldown_increment

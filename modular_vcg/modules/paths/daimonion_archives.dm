@@ -78,26 +78,30 @@
 					var/turf/throw_turf = get_edge_target_turf(sacrificed_human, pick(GLOB.alldirs))
 					sacrificed_human.safe_throw_at(throw_turf, 3, 1, src, spin = TRUE, force = MOVE_FORCE_STRONG, gentle = TRUE)
 					continue
-				human_user.infernal_favor += calculate_favor(sacrificed_human)
+				var/gained_favor = calculate_favor(sacrificed_human) // CORVAX EDIT ADD
+				human_user.infernal_favor += gained_favor // CORVAX EDIT CHANGE
 				var/spawn_point = sacrificed_human.mind.assigned_role.get_roundstart_spawn_point()
 				if(spawn_point)
 					if(HAS_TRAIT_FROM(sacrificed_human, TRAIT_AURA_OF_INFERNO, DAIMONION_TRAIT))
 						to_chat(sacrificed_human, span_userdanger("ВАШУ ДУШУ УТАСКИВАЮТ В ПРЕИСПОДНЮЮ!"))
+						log_combat(user, sacrificed_human, "sacrificed for the second time on the baali rune (dusted, sent to lobby)", addition = "favor +[gained_favor]") // CORVAX EDIT ADD
+						log_admin("[key_name(sacrificed_human)] has been sacrificed the second time on baali rune by [key_name(user)] and sent to the lobby.") // CORVAX EDIT ADD
 						sacrificed_human.dust(drop_items = TRUE)
 						var/mob/dead/new_player/player = new()
 						player.ckey = sacrificed_human.ckey
 						qdel(sacrificed_human)
 						continue
 					to_chat(sacrificed_human, span_userdanger("ЧТО-ТО РВЁТ ВАШУ ДУШУ НА ЧАСТИ! КАКАЯ БОЛЬ!"))
+					log_combat(user, sacrificed_human, "sacrificed for the first time on the baali rune (sent to spawn)", addition = "favor +[gained_favor]") // CORVAX EDIT CHANGE - logged before the move
+					log_admin("[key_name(sacrificed_human)] has been sacrificed the first time on baali rune by [key_name(user)].") // CORVAX EDIT CHANGE - moved before the move
 					sacrificed_human.forceMove(spawn_point)
 					ADD_TRAIT(sacrificed_human, TRAIT_AURA_OF_INFERNO, DAIMONION_TRAIT)
 					ADD_TRAIT(sacrificed_human, TRAIT_BEACON_OF_THE_UNHOLY, DAIMONION_TRAIT)
 					SEND_SIGNAL(sacrificed_human, COMSIG_MOB_UPDATE_AURA)
 					sacrificed_human.AdjustSleeping(5 SECONDS)
 					addtimer(CALLBACK(src, PROC_REF(on_wake_up), sacrificed_human), 5 SECONDS)
-					sacrificed_human.log_message("has been sacrificed the first time on baali rune by [key_name(user)].", LOG_GAME)
-					log_admin("[key_name(sacrificed_human)] has been sacrificed the first time on baali rune by [key_name(user)].")
 				else
+					log_combat(user, sacrificed_human, "sacrificed on the baali rune without a spawn point (dusted, sent to lobby)", addition = "favor +[gained_favor]") // CORVAX EDIT ADD
 					sacrificed_human.dust(drop_items = TRUE)
 					var/mob/dead/new_player/player = new()
 					player.ckey = sacrificed_human.ckey
@@ -184,6 +188,7 @@
 
 	to_chat(usr, span_notice("Инфернальная руна источает демоническую энергию и воплощает перед вами: [prize.name]!"))
 	new prize.product_path(loc)
+	human_user.log_message("bought [prize.name] from the baali rune for [prize.price] infernal favor.", LOG_GAME) // CORVAX EDIT ADD
 	return TRUE
 
 //offer artifacts to the shop for research points AND increment stock
@@ -230,6 +235,7 @@
 		else
 			to_chat(user, span_notice("Инфернальные силы нехотя принимают малозначительный артефакт и убирают его с глаз. Вы получаете благосклонность: [artifact.research_value]."))
 
+		user.log_message("offered [artifact] to the baali rune for [artifact.research_value] infernal favor.", LOG_GAME) // CORVAX EDIT ADD
 		qdel(artifact)
 		return ITEM_INTERACT_SUCCESS
 
@@ -248,6 +254,7 @@
 
 		to_chat(user, span_notice("Инфернальные силы принимают ваш гримуар и пополняют его знаниями своё собрание. Вы получаете благосклонность: [research_reward]."))
 
+		user.log_message("offered [spellbook] to the baali rune for [research_reward] infernal favor.", LOG_GAME) // CORVAX EDIT ADD
 		qdel(spellbook)
 		return ITEM_INTERACT_SUCCESS
 

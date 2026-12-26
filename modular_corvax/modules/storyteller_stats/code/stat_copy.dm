@@ -22,3 +22,4 @@
 	for(var/stat_path in stats)
 		var/datum/st_stat/stat = stats[stat_path]
 		.[stat_path] = stat.copy_stat()
+

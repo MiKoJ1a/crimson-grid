@@ -27,7 +27,7 @@ GLOBAL_LIST_INIT(lootable_components, list())
 	SIGNAL_HANDLER
 	if(!isliving(user) || QDELETED(src) || QDELETED(parent))
 		return
-	try_search(user)
+	INVOKE_ASYNC(src, PROC_REF(try_search), user)
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /datum/component/lootable/proc/try_search(mob/living/user)
@@ -74,6 +74,7 @@ GLOBAL_LIST_INIT(lootable_components, list())
 
 	var/loot_path = pick(matched.loot)
 	new loot_path(get_turf(parent))
+	user.log_message("found [loot_path] searching [parent]", LOG_GAME)
 
 	active = FALSE
 	to_chat(user, span_green("Вы успешно находите что-то ценное!"))

@@ -603,7 +603,7 @@ export function MainPage(props: MainPageProps) {
                 onChange={(value) =>
                   setPendingConfirm(() => () => {
                     createSetPreference(act, 'generation')(value);
-                    act('clear_discipline_levels');
+                    // CORVAX EDIT REMOVAL - The server resets disciplines on change.
                   })
                 }
               />
@@ -639,7 +639,7 @@ export function MainPage(props: MainPageProps) {
                   onChange={(value) =>
                     setPendingConfirm(() => () => {
                       createSetPreference(act, 'immortal_age')(value);
-                      act('clear_discipline_levels');
+                      // CORVAX EDIT REMOVAL - The server resets disciplines on change.
                     })
                   }
                 />
@@ -769,7 +769,7 @@ export function MainPage(props: MainPageProps) {
                       if (newValue !== clothing) {
                         setPendingConfirm(() => () => {
                           createSetPreference(act, 'vampire_clan')(newValue);
-                          act('clear_discipline_levels');
+                          // CORVAX EDIT REMOVAL - The server resets disciplines on change.
                         });
                       } else {
                         baseSelect(newValue);

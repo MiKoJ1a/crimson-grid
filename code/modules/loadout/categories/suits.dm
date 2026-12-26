@@ -49,6 +49,10 @@
 	name = "Zipup"
 	item_path = /obj/item/clothing/suit/hooded/wintercoat/zipup
 
+// CORVAX EDIT REMOVE START - the wintercoat item was removed, its override alone made an item with no path
+/*
 /datum/loadout_item/suit/wintercoat/insert_path_into_outfit(datum/outfit/outfit, mob/living/carbon/human/equipper, visuals_only = FALSE)
 	. = ..()
 	outfit.suit = astype(outfit, /datum/outfit/job)?.wintercoat || item_path
+*/
+// CORVAX EDIT REMOVE END

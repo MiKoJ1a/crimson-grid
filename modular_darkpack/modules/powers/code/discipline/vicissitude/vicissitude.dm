@@ -171,6 +171,7 @@
 		new /obj/item/stack/sheet/meat/twenty(target.loc)
 		new /obj/item/guts(target.loc)
 		new /obj/item/spine(target.loc)
+		log_combat(owner, target, "gibbed the corpse of", addition = "with [name]") // CORVAX EDIT ADD
 		target.gib(DROP_ALL_REMAINS)
 	else
 		target.emote("scream")

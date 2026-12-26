@@ -164,7 +164,7 @@
 		return CLICK_ACTION_BLOCKING
 	if(do_after(user, 2 SECONDS, src))
 		balloon_alert(user, "сим-карта извлечена!")
-		log_phone("[key_name(user)] removed a SIM card with the number [sim_card.phone_number].")
+		log_phone("[key_name(user)] removed a SIM card with the number [sim_card.phone_number] [loc_name(user)]") // CORVAX EDIT CHANGE
 		switch(current_state)
 			if(PHONE_CALLING)
 				hang_up_phone_call(dialed_number)
@@ -191,7 +191,7 @@
 	balloon_alert(user, "сим-карта вставлена!")
 	sim_card = tool
 	sim_card.phone_weakref = WEAKREF(src)
-	log_phone("[key_name(user)] inserted a SIM card with the number [sim_card.phone_number].")
+	log_phone("[key_name(user)] inserted a SIM card with the number [sim_card.phone_number] [loc_name(user)]") // CORVAX EDIT CHANGE
 	SStgui.update_uis(src)
 	return ITEM_INTERACT_SUCCESS
 
@@ -348,7 +348,7 @@
 	switch(action)
 		if("call")
 			start_phone_call(user, params["number"])
-			log_phone("[key_name(user)] called [params["number"]].")
+			log_phone("[key_name(user)] called [params["number"]] [loc_name(user)]") // CORVAX EDIT CHANGE
 			return TRUE
 
 		if("hang")
@@ -360,12 +360,12 @@
 
 		if("accept")
 			accept_phone_call(user)
-			log_phone("[key_name(user)] answered a phone call.")
+			log_phone("[key_name(user)] answered a phone call [loc_name(user)]") // CORVAX EDIT CHANGE
 			return TRUE
 
 		if("decline")
 			decline_phone_call()
-			log_phone("[key_name(user)] declined a phone call.")
+			log_phone("[key_name(user)] declined a phone call [loc_name(user)]") // CORVAX EDIT CHANGE
 			return TRUE
 
 		if("publish_number")
@@ -418,7 +418,7 @@
 				return FALSE
 
 			phone_background = custom_background
-			log_phone("[key_name(user)] set a custom background image on [src]: [custom_background]")
+			log_phone("[key_name(user)] set a custom background image on [src]: [custom_background] [loc_name(user)]") // CORVAX EDIT CHANGE
 			return TRUE
 
 		if("add_contact")
@@ -447,7 +447,7 @@
 			new_contact.number = "[stripped_number]"
 			new_contact.name = "[new_contact_name]"
 			contacts += new_contact
-			log_phone("[key_name(user)] added a new contact: [new_contact_name] ([stripped_number])")
+			log_phone("[key_name(user)] added a new contact: [new_contact_name] ([stripped_number]) [loc_name(user)]") // CORVAX EDIT CHANGE
 			return TRUE
 
 		if("remove_contact")
@@ -458,7 +458,7 @@
 			for(var/datum/phonecontact/contact in contacts)
 				if(contact.number == number)
 					contacts -= contact
-					log_phone("[key_name(user)] removed a contact with number: [number]")
+					log_phone("[key_name(user)] removed a contact with number: [number] [loc_name(user)]") // CORVAX EDIT CHANGE
 					return TRUE
 			return FALSE
 
@@ -627,7 +627,7 @@
 	sim_card.published_name = sim_name
 	var/mob/living/carbon/human/owner = owner_weakref?.resolve()
 	if(save && owner && owner.client?.prefs)
-		log_phone("[key_name(user)] published their number ([sim_name])/[sim_card.phone_number] to the persistent phonebook.")
+		log_phone("[key_name(user)] published their number ([sim_name])/[sim_card.phone_number] to the persistent phonebook [loc_name(user)]") // CORVAX EDIT CHANGE
 		owner.write_preference_midround(/datum/preference/text/phone_published_name, sim_name)
 
 /obj/item/smartphone/proc/unpublish_number(mob/user, contact, save = FALSE)
@@ -646,7 +646,7 @@
 	var/mob/living/carbon/human/owner = owner_weakref?.resolve()
 	var/name_pref = owner.client?.prefs?.read_preference(/datum/preference/text/phone_published_name)
 	if(save && owner && name_pref)
-		log_phone("[key_name(user)] unpublished their number ([contact])/[sim_card.phone_number] from the persistent phonebook.")
+		log_phone("[key_name(user)] unpublished their number ([contact])/[sim_card.phone_number] from the persistent phonebook [loc_name(user)]") // CORVAX EDIT CHANGE
 		owner.write_preference_midround(/datum/preference/text/phone_published_name, null)
 
 /obj/item/smartphone/proc/get_conversation(contact_number)
@@ -676,7 +676,7 @@
 			receiving_phone.conversations += recv_conversation
 		recv_conversation.add_message(message_text, FALSE)
 		addtimer(CALLBACK(receiving_phone, PROC_REF(after_text_received), recv_contact_name, message_text), rand(1 SECONDS, 2 SECONDS)) //simulate random delay before sending an audible/visible alert // CORVAX EDIT CHANGE - PHONE_MEDIA. ORIGINAL: addtimer(CALLBACK(receiving_phone, PROC_REF(after_text_received), contact_name, message_text), ...)
-		log_phone("[key_name(user)] sent a text to [contact_number]: [message_text]", list("sender" = contact_name, "receiver" = recv_contact_name, "message" = message_text))
+		log_phone("[key_name(user)] sent a text to [contact_number]: [message_text] [loc_name(user)]", list("sender" = contact_name, "receiver" = recv_contact_name, "message" = message_text)) // CORVAX EDIT CHANGE
 	return TRUE
 
 //stuff to do after a text is received
@@ -727,7 +727,7 @@
 		balloon_alert(user, "имя занято!")
 		return FALSE
 	// CORVAX EDIT ADD END
-	log_phone("[key_name(user)] [endpost_username ? "updated" : "registered"] their username as [new_username]")
+	log_phone("[key_name(user)] [endpost_username ? "updated" : "registered"] their username as [new_username] [loc_name(user)]") // CORVAX EDIT CHANGE
 	endpost_username = new_username
 	return TRUE
 

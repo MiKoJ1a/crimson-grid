@@ -16,8 +16,8 @@
 	tgui_icon = FA_ICON_STAFF_SNAKE
 
 	description = "Помогайте Сородичам во всём, что касается медицины. Продавайте кровь. Следите, чтобы коллеги-люди ни о чём не догадывались."
-	maximal_generation = 9
-	maximum_immortal_age = 200
+	//	maximal_generation = 9	// CORVAX EDIT REMOVE
+	//	maximum_immortal_age = 200	// CORVAX EDIT REMOVE
 	allowed_splats = list(SPLAT_KINDRED, SPLAT_GHOUL, SPLAT_KINFOLK, SPLAT_NONE)
 	allowed_clans = list(VAMPIRE_CLAN_HEALER_SALUBRI, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_DOMINATE_MALKAVIAN, VAMPIRE_CLAN_CAITIFF)
 

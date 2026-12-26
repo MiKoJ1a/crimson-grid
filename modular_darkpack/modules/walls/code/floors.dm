@@ -75,6 +75,7 @@
 			footstep = FOOTSTEP_SNOW
 			barefootstep = FOOTSTEP_SNOW
 			heavyfootstep = FOOTSTEP_SNOW
+			return
 	base_icon_state = icon_state
 
 /turf/open/floor/plating/sidewalk/poor
@@ -93,10 +94,16 @@
 
 /turf/open/floor/plating/sidewalk/old/Initialize(mapload)
 	. = ..()
+	// CORVAX EDIT START
+	var/area/my_area = loc
+	if(my_area.outdoors && check_holidays(FESTIVE_SEASON))
+		return
+	var/base_icon = initial(base_icon_state)
+	// CORVAX EDIT END
 	if(y%2) // These are designed to tile in blocks of 4, 64x64 resolution, not random picks- causes issues with seams otherwise.
-		icon_state = "[base_icon_state][1+(x%2)]"
+		icon_state = "[base_icon][1 + (x % 2)]"	// CORVAX EDIT
 	else
-		icon_state = "[base_icon_state][3+(x%2)]"
+		icon_state = "[base_icon][3 + (x % 2)]"	// CORVAX EDIT
 	base_icon_state = icon_state
 
 /turf/open/floor/plating/roofwalk

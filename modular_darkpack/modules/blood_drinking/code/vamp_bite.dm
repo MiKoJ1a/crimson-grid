@@ -16,6 +16,14 @@
 					SEND_SOUND(src, sound('modular_darkpack/modules/blood_drinking/sounds/need_blood.ogg', volume = 75))
 					to_chat(src, span_warning("Вы ещё не настолько отчаялись, чтобы пойти на <i>такое</i>."))
 					return
+
+			// CORVAX EDIT START
+			if(HAS_TRAIT(bit_living, TRAIT_VAMPBITE_BLOCKED))
+				SEND_SOUND(src, sound('modular_darkpack/modules/blood_drinking/sounds/need_blood.ogg', volume = 75))
+				to_chat(src, span_warning("Я не могу прокусить броню жертвы."))
+				return
+			// CORVAX EDIT END
+
 			// Allow for diablor?
 			if(!get_kindred_splat(bit_living) || !get_kindred_splat(src))
 				if(!CAN_HAVE_BLOOD(bit_living) || (bit_living.blood_volume <= 50) || (bit_living.bloodpool <= 0))
@@ -107,7 +115,7 @@
 				if(!HAS_TRAIT(src, TRAIT_BLOODY_LOVER) && has_conscious_witness(bit_living)) // CORVAX EDIT +has_conscious_witness
 					SEND_SIGNAL(src, COMSIG_MASQUERADE_VIOLATION, "кусает человека и пьёт его кровь") // CORVAX EDIT CHANGE - Player Masquerade Witness - Original: SEND_SIGNAL(src, COMSIG_MASQUERADE_VIOLATION)
 
-				log_combat(src, bit_living, "bit and is drinking blood from", "Drinker bloodpool : [bloodpool] ,  Victim bloodpool : [bit_living.bloodpool]")
+				log_combat(src, bit_living, "bit and is drinking blood from", addition = "Drinker bloodpool : [bloodpool] ,  Victim bloodpool : [bit_living.bloodpool]") // CORVAX EDIT CHANGE
 				if(!HAS_TRAIT(src, TRAIT_PAINFUL_VAMPIRE_KISS))
 					bit_living.apply_status_effect(/datum/status_effect/kissed)
 				SEND_SIGNAL(src, COMSIG_MASQUERADE_VIOLATION)

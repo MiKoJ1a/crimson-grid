@@ -319,9 +319,7 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 	// Camarilla
 	/datum/job/vampire/prince = V20_JOB_TIER_ELDER,
 	/datum/job/vampire/clerk = V20_JOB_TIER_ELDER,
-	/datum/job/vampire/sheriff = V20_JOB_TIER_ANCILLA,
 	/datum/job/vampire/harpy = V20_JOB_TIER_ANCILLA,
-	/datum/job/vampire/hound = V20_JOB_TIER_ANCILLA,
 	/datum/job/vampire/primogen_banu = V20_JOB_TIER_ELDER,
 	/datum/job/vampire/primogen_brujah = V20_JOB_TIER_ELDER,
 	/datum/job/vampire/primogen_lasombra = V20_JOB_TIER_ELDER,
@@ -345,7 +343,6 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 	/datum/job/vampire/famiglia = V20_JOB_TIER_NEONATE,
 	// Sabbat
 	/datum/job/vampire/sabbatductus = V20_JOB_TIER_ELDER,
-	/datum/job/vampire/sabbatpriest = V20_JOB_TIER_ANCILLA,
 	/datum/job/vampire/sabbatpack = V20_JOB_TIER_NEONATE,
 	// Tzimisce
 	/datum/job/vampire/voivode = V20_JOB_TIER_ELDER,
@@ -354,12 +351,6 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 	/datum/job/vampire/clinic_director = V20_JOB_TIER_ANCILLA,
 	/datum/job/vampire/doctor = V20_JOB_TIER_NEONATE,
 	/datum/job/vampire/clinic_guard = V20_JOB_TIER_NEONATE,
-	/datum/job/vampire/priest = V20_JOB_TIER_ANCILLA,
-	/datum/job/vampire/club_worker = V20_JOB_TIER_NEONATE,
-	/datum/job/vampire/citizen = V20_JOB_TIER_NEONATE,
-	/datum/job/vampire/janitor = V20_JOB_TIER_NEONATE,
-	/datum/job/vampire/supply = V20_JOB_TIER_NEONATE,
-	/datum/job/vampire/dealer = V20_JOB_TIER_NEONATE,
 ))
 
 /datum/job/vampire/New()
@@ -374,13 +365,13 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 			minimum_immortal_age = 201
 			maximum_immortal_age = null
 		if(V20_JOB_TIER_ANCILLA)
-			minimal_generation = 11
-			maximal_generation = 10
+			minimal_generation = 10
+			maximal_generation = 9
 			minimum_immortal_age = 101
 			maximum_immortal_age = 200
 		if(V20_JOB_TIER_NEONATE)
 			minimal_generation = 14
-			maximal_generation = 12
+			maximal_generation = 10
 			minimum_immortal_age = 0
 			maximum_immortal_age = 100
 	if(type == /datum/job/vampire/gargoyle)
@@ -388,6 +379,21 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 		maximal_generation = 8
 		minimum_immortal_age = 0
 		maximum_immortal_age = 842
+	if(type == /datum/job/vampire/sabbatpriest)
+		minimal_generation = 10
+		maximal_generation = 6
+		minimum_immortal_age = 101
+		maximum_immortal_age = null
+	if(type == /datum/job/vampire/sheriff)
+		minimal_generation = 10
+		maximal_generation = 6
+		minimum_immortal_age = 101
+		maximum_immortal_age = null
+	if(type == /datum/job/vampire/hound)
+		minimal_generation = 11
+		maximal_generation = 8
+		minimum_immortal_age = 101
+		maximum_immortal_age = null
 // CORVAX EDIT END
 
 /**

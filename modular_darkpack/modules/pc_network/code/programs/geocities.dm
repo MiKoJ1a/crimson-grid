@@ -182,6 +182,7 @@ GLOBAL_LIST_EMPTY(geocities_sites)
 			S.bg = geo_sanitize_color(params["bg"])
 			S.updated = time_to_twelve_hour()
 			S.save()
+			user.log_message("published the GeoCities page [key] titled '[title]'", LOG_GAME) // CORVAX EDIT ADD
 			next_publish = world.time + GEO_PUBLISH_COOLDOWN
 			message = "Published!"
 			return TRUE

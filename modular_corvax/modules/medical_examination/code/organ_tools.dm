@@ -78,7 +78,6 @@
 	to_chat(user, custom_boxed_message("blue_box", report), type = MESSAGE_TYPE_INFO, trailing_newline = FALSE)
 
 /datum/element/kneejerk/on_item_attack(datum/source, mob/living/target, mob/living/user, list/modifiers)
-	SIGNAL_HANDLER
 	if(!LAZYACCESS(modifiers, RIGHT_CLICK))
 		return NONE
 	if(!ishuman(target))

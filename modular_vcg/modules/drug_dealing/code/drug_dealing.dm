@@ -79,7 +79,7 @@
 		stack_multiplier = stack_item.amount
 	var/sale_price = round(selling_comp.cost * stack_multiplier * drug_price * sale_multiplier(success_count)) // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: var/sale_price = round(selling_comp.cost * stack_multiplier * drug_price * (success_count > 0 ? success_count : NPC_DRUG_SALE_BOTCH_PENALTY))
 
-	log_game("[key_name(user)] sold [tool] to [src] for $[sale_price]")
+	user.log_message("sold [tool] to [src] for $[sale_price]", LOG_GAME) // CORVAX EDIT CHANGE - LOGGING. ORIGINAL: log_game("[key_name(user)] sold [tool] to [src] for $[sale_price]")
 	qdel(tool)
 
 	var/obj/item/stack/dollar/cash = new(get_turf(src), sale_price)

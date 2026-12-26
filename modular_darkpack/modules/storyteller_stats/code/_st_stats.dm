@@ -195,17 +195,16 @@
 
 // Freebie Points
 
-/datum/st_stat/proc/can_increase_freebie_points(amount)
-	SHOULD_NOT_OVERRIDE(TRUE)
-	if(freebie_cost_spent <= 0)
-		return FALSE
-	return TRUE
-
+// CORVAX EDIT CHANGE START - Character sheet
+/// Refund only a cost that is still recorded in the shared pool.
 /datum/st_stat/proc/increase_freebie_points(amount)
 	SHOULD_NOT_OVERRIDE(TRUE)
+	if(freebie_cost_spent < amount)
+		return FALSE
 	points += amount
 	freebie_cost_spent -= amount
 	return TRUE
+// CORVAX EDIT CHANGE END
 
 /datum/st_stat/proc/can_decrease_freebie_points(amount)
 	SHOULD_NOT_OVERRIDE(TRUE)

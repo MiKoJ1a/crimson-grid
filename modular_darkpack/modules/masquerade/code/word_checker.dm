@@ -44,4 +44,4 @@
 		notice = "Вы сболтнули лишнего. Свидетельство о нарушении хранится на аппарате прослушки.")
 	// CORVAX EDIT CHANGE END
 
-#undef MASQUERADE_FILTER_CHECK
+// CORVAX EDIT REMOVE - MASQUERADE_BREACHES: the filter macro is gone, #undef MASQUERADE_FILTER_CHECK

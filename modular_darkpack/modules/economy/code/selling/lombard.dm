@@ -92,7 +92,7 @@
 	playsound(loc, 'modular_darkpack/modules/deprecated/sounds/sell.ogg', 50, TRUE)
 	to_chat(user, selling_comp.sale_success_message())
 
-	log_game("[key_name(user)] sold [sold] at [src] for $[sale_price]")
+	user.log_message("sold [sold] at [src] for $[sale_price]", LOG_GAME) // CORVAX EDIT CHANGE
 
 	qdel(sold)
 	return TRUE
@@ -139,12 +139,15 @@
 
 	spawn_money(total_sale_price, loc)
 	playsound(loc, 'modular_darkpack/modules/deprecated/sounds/sell.ogg', 50, TRUE)
+	user.log_message("sold [length(sold_items)] items ([english_list(sold_items)]) at [src] for $[total_sale_price]", LOG_GAME) // CORVAX EDIT ADD
 
 	return sold_items
 
 /// calculate the actual sale price for an item - each success adds var/cost from selling component
 /obj/lombard/proc/calculate_sale_price(obj/item/sold, mob/living/user, datum/component/selling/selling_comp, negotiation_success_count = null)
 	return negotiate_sale_price(sold, user, selling_comp, negotiation_success_count) // CORVAX EDIT ADD - ECONOMY
+	// CORVAX EDIT REMOVE START - ECONOMY
+/*
 	var/base_price = selling_comp.cost
 
 	// handle for stacks - gold bars from bank vaults for example
@@ -169,6 +172,8 @@
 	if(success_count > 0)
 		return round(base_price * stack_multiplier * success_count)
 	return round(base_price * stack_multiplier * BOTCH_FAILURE_PENALTY)
+*/
+	// CORVAX EDIT REMOVE END
 
 /obj/lombard/proc/spawn_money(amount, atom/spawn_location)
 	if(amount <= 0)

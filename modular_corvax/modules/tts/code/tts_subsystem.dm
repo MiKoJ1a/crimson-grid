@@ -1,3 +1,9 @@
+// SpacemanDMM suite-1.11 does not know world.process yet
+#ifdef SPACEMAN_DMM
+#define TTS_DD_PROCESS_ID 0
+#else
+#define TTS_DD_PROCESS_ID world.process
+#endif
 #define TTS_REPLACEMENTS_FILE_PATH "modular_corvax/modules/tts/data/tts_replacements.json"
 #define TTS_ACRONYM_REPLACEMENTS "tts_acronym_replacements"
 #define TTS_JOB_REPLACEMENTS "tts_job_replacements"
@@ -269,10 +275,10 @@ SUBSYSTEM_DEF(tts_ru)
 		return
 
 	fdel(TTS_EFFECT_JOBS_ROOT)
-	var/jobs_dir = "[TTS_EFFECT_JOBS_ROOT][world.process]_[num2text(world.realtime, 12)]/"
-	text2file("[world.process]", "[jobs_dir]owner")
+	var/jobs_dir = "[TTS_EFFECT_JOBS_ROOT][TTS_DD_PROCESS_ID]_[num2text(world.realtime, 12)]/"
+	text2file("[TTS_DD_PROCESS_ID]", "[jobs_dir]owner")
 
-	var/worker = "sh [shell_quote(TTS_EFFECT_WORKER_SCRIPT)] [shell_quote(jobs_dir)] [world.process] </dev/null >/dev/null 2>&1 &"
+	var/worker = "sh [shell_quote(TTS_EFFECT_WORKER_SCRIPT)] [shell_quote(jobs_dir)] [TTS_DD_PROCESS_ID] </dev/null >/dev/null 2>&1 &"
 	var/list/launches = list()
 	for(var/i in 1 to CONFIG_GET(number/tts_ffmpeg_workers))
 		launches += worker
@@ -730,3 +736,4 @@ SUBSYSTEM_DEF(tts_ru)
 #undef TTS_EFFECT_JOB_TIMEOUT
 #undef TTS_CLIENT_PLAYBACK_BASE_OFFSET
 #undef TTS_CLIENT_PLAYBACK_MAX_PING_OFFSET
+#undef TTS_DD_PROCESS_ID

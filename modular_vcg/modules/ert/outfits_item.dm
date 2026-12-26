@@ -30,7 +30,7 @@
 
 /datum/outfit/job/vampire/sad
 	name = "SAD Operative"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	mask = /obj/item/clothing/mask/gas/darkpack/military
 	uniform = /obj/item/clothing/under/vampire/police/fbi/utility
 	gloves = /obj/item/clothing/gloves/fingerless

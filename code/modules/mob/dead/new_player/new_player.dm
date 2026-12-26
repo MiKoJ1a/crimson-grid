@@ -309,12 +309,17 @@
 		CRASH("Failed to find a latejoin spawn point.")
 	var/mob/living/character = create_character(destination, forced_slot = client.prefs.default_slot)
 	if(!character)
+		// CORVAX EDIT ADD START - reject_spawn already returned this player to the lobby.
+		if(!spawning)
+			return FALSE
+		// CORVAX EDIT ADD END
 		CRASH("Failed to create a character for latejoin.")
 	transfer_character()
 
 	SSjob.equip_rank(character, job, character.client)
 	job.after_latejoin_spawn(character)
 
+	/* CORVAX EDIT REMOVE
 	#define IS_NOT_CAPTAIN 0
 	#define IS_ACTING_CAPTAIN 1
 	#define IS_FULL_CAPTAIN 2
@@ -333,6 +338,7 @@
 	#undef IS_NOT_CAPTAIN
 	#undef IS_ACTING_CAPTAIN
 	#undef IS_FULL_CAPTAIN
+	*/
 
 	SSticker.minds += character.mind
 	character.client.init_verbs() // init verbs for the late join
@@ -395,6 +401,13 @@
 	var/spawned_slot = isnum(forced_slot) ? forced_slot : client.prefs.get_job_character_slot(mind.assigned_role.title) // CORVAX EDIT CHANGE - JOB_SLOTS: same slot the job eligibility was checked against. ORIGINAL: var/spawned_slot = isnum(forced_slot) ? forced_slot : LAZYACCESS(client.prefs.job_assigned_profiles, mind.assigned_role.title)
 	if(isnum(spawned_slot) && client.prefs.default_slot != spawned_slot)
 		client.prefs.load_character(spawned_slot) // if this fails, we will simply load their current slot anyways
+
+	// CORVAX EDIT ADD START - CHARACTER_SHEET. The sheet can change after the ready check.
+	var/sheet_problem = client.prefs.get_join_problem()
+	if(sheet_problem)
+		reject_spawn(sheet_problem)
+		return
+	// CORVAX EDIT ADD END
 
 	mind.active = FALSE //we wish to transfer the key manually
 	var/mob/living/spawning_mob = mind.assigned_role.get_spawn_mob(client, destination)

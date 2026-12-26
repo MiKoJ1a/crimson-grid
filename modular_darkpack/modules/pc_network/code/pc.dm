@@ -174,6 +174,7 @@
 			net.log_event(NETWORK_LOG_HACK_FAIL, src)
 			to_chat(user, span_warning("You fail to break into [net.name]."))
 			return FALSE
+		user.log_message("hacked into network [net.name] from [src]", LOG_GAME) // CORVAX EDIT ADD
 	hacked_networks |= network_id
 	return TRUE
 
